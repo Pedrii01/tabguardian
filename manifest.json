@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "TabGuardian",
   "short_name": "TabGuardian",
-  "version": "0.3.0",
-  "description": "See what your tabs are really costing you — memory, at a glance.",
+  "version": "0.4.0",
+  "description": "A calmer way to manage tabs, memory and browsing clutter.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "TabGuardian",
@@ -25,7 +25,6 @@
     "tabs",
     "storage",
     "scripting",
-    "system.memory",
     "alarms"
   ],
   "host_permissions": ["<all_urls>"],
