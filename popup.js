@@ -176,6 +176,8 @@ function render() {
     return true;
   });
 
+
+
   if (filtered.length === 0) {
     emptyState.hidden = false;
   } else {
@@ -208,6 +210,7 @@ async function toggleSuspend(id) {
 
   setTimeout(loadAndRender, 300);
 }
+
 
 async function suspendAllInactive() {
   const btn = document.getElementById("suspendAllBtn");
@@ -263,6 +266,7 @@ function wireLiveUpdates() {
     chrome.tabs.onActivated.removeListener(debouncedRefresh);
   });
 }
+
 
 document.addEventListener("DOMContentLoaded", async () => {
   const { autoSuspendMinutes = 30 } = await chrome.storage.local.get("autoSuspendMinutes");
