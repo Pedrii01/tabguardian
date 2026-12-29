@@ -5,7 +5,7 @@
   "version": "0.4.0",
   "description": "A calmer way to manage tabs, memory and browsing clutter.",
   "action": {
-    "default_popup": "popup.html",
+    "default_popup": "popup/popup.html",
     "default_title": "TabGuardian",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -19,14 +19,20 @@
     "128": "icons/icon128.png"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "permissions": [
     "tabs",
+    "tabGroups",
     "storage",
+    "alarms",
     "scripting",
-    "alarms"
+    "downloads"
   ],
-  "host_permissions": ["<all_urls>"],
-  "minimum_chrome_version": "111"
+  "minimum_chrome_version": "111",
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
 }
