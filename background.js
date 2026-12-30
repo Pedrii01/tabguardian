@@ -1,133 +1,67 @@
+import { registerAutoGroup } from "./core/autogroup/engine.js";
+import { observeGroups } from "./core/groups.js";
+import { createStorage } from "./core/storage.js";
+import { discardInactive } from "./core/tabs.js";
+import { createFaviconSync } from "./core/favicon.js";
+
+const store = createStorage(chrome);
+observeGroups(chrome, store);
+registerAutoGroup(chrome, store);
+const syncFavicon = createFaviconSync(chrome, store);
 const ALARM_NAME = "tabguardian-sweep";
 const SWEEP_INTERVAL_MINUTES = 1;
-const DEFAULT_AUTO_SUSPEND_MINUTES = 30;
 
-async function getSettings() {
-  const {
-    autoSuspendMinutes = DEFAULT_AUTO_SUSPEND_MINUTES,
-    tabActivity = {},
-  } = await chrome.storage.local.get(["autoSuspendMinutes", "tabActivity"]);
-
-  return { autoSuspendMinutes, tabActivity };
-}
-
-async function saveActivity(tabId, timestamp = Date.now()) {
-  if (tabId === undefined || tabId === chrome.tabs.TAB_ID_NONE) return;
-
-  const { tabActivity } = await getSettings();
-  tabActivity[tabId] = timestamp;
-  await chrome.storage.local.set({ tabActivity });
-}
-
-async function removeActivity(tabId) {
-  const { tabActivity } = await getSettings();
-  if (!(tabId in tabActivity)) return;
-
-  delete tabActivity[tabId];
-  await chrome.storage.local.set({ tabActivity });
-}
-
-async function initialiseActivityForExistingTabs() {
-  const { tabActivity } = await getSettings();
-  const tabs = await chrome.tabs.query({});
-  const now = Date.now();
-  let changed = false;
-
-  for (const tab of tabs) {
-    if (tab.id === undefined || tab.id === chrome.tabs.TAB_ID_NONE) continue;
-
-    if (tabActivity[tab.id] === undefined) {
-      // Existing tabs start their inactivity window when this version is installed.
-      tabActivity[tab.id] = tab.active ? now : now;
-      changed = true;
-    }
-  }
-
-  if (changed) {
-    await chrome.storage.local.set({ tabActivity });
-  }
+function run(task) {
+  return task.catch((error) => console.warn("[TabGuardian]", error));
 }
 
 async function ensureAlarm() {
-  await chrome.alarms.create(ALARM_NAME, {
-    periodInMinutes: SWEEP_INTERVAL_MINUTES,
-  });
+  const alarm = await chrome.alarms.get(ALARM_NAME);
+  if (alarm?.periodInMinutes !== SWEEP_INTERVAL_MINUTES) {
+    await chrome.alarms.create(ALARM_NAME, { periodInMinutes: SWEEP_INTERVAL_MINUTES });
+  }
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
-  const existing = await chrome.storage.local.get([
-    "autoSuspendMinutes",
-    "tabActivity",
-  ]);
+async function sweep() {
+  const { autoSuspendMinutes } = await store.getSettings();
+  const { tabs, tabActivity } = await store.reconcile();
+  if (!autoSuspendMinutes) return;
 
-  await chrome.storage.local.set({
-    autoSuspendMinutes:
-      existing.autoSuspendMinutes ?? DEFAULT_AUTO_SUSPEND_MINUTES,
-    tabActivity: existing.tabActivity ?? {},
-  });
+  const cutoff = Date.now() - autoSuspendMinutes * 60_000;
+  const failures = await discardInactive(chrome, tabs.filter((tab) => tabActivity[tab.id] <= cutoff));
+  for (const { reason } of failures) console.warn("[TabGuardian] Could not suspend tab", reason);
+}
 
-  await initialiseActivityForExistingTabs();
-  await ensureAlarm();
-});
-
-chrome.runtime.onStartup.addListener(async () => {
-  await initialiseActivityForExistingTabs();
-  await ensureAlarm();
-});
-
-chrome.tabs.onActivated.addListener(({ tabId }) => {
-  void saveActivity(tabId);
-});
-
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === "complete") {
-    void saveActivity(tabId);
-  }
-});
-
-chrome.tabs.onRemoved.addListener((tabId) => {
-  void removeActivity(tabId);
-});
-
-chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name !== ALARM_NAME) return;
-
-  const { autoSuspendMinutes, tabActivity } = await getSettings();
-  if (!autoSuspendMinutes || autoSuspendMinutes < 1) return;
-
-  const thresholdMs = autoSuspendMinutes * 60 * 1000;
-  const now = Date.now();
-  const tabs = await chrome.tabs.query({});
-
+async function initialize() {
+  const { tabs } = await store.reconcile();
   for (const tab of tabs) {
-    if (
-      tab.id === undefined ||
-      tab.active ||
-      tab.pinned ||
-      tab.audible ||
-      tab.discarded
-    ) {
-      continue;
-    }
+    if (!tab.discarded) syncFavicon(tab.id);
+  }
+}
 
-    // Missing timestamps are initialised instead of being treated as "just now"
-    // on every sweep. This prevents tabs from staying immortal due to bad state.
-    const lastActive = tabActivity[tab.id];
-    if (lastActive === undefined) {
-      await saveActivity(tab.id, now);
-      continue;
-    }
-
-    if (now - lastActive >= thresholdMs) {
-      try {
-        await chrome.tabs.discard(tab.id);
-      } catch (error) {
-        console.warn(
-          "[TabGuardian] Could not discard tab",
-          tab.id,
-          error?.message ?? error
-        );
-      }
-    }
+chrome.runtime.onInstalled.addListener(() => run(initialize()));
+chrome.runtime.onStartup.addListener(() => run(initialize()));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.tabCharacters) return;
+  const { oldValue = {}, newValue = {} } = changes.tabCharacters;
+  const ids = new Set([...Object.keys(oldValue), ...Object.keys(newValue)]);
+  for (const id of ids) {
+    if (oldValue[id] !== newValue[id]) syncFavicon(Number(id), true);
   }
 });
+chrome.tabs.onCreated.addListener((tab) => run(store.touch(tab.id, tab.active ? tab.windowId : undefined)));
+chrome.tabs.onActivated.addListener(({ tabId, windowId }) => run(store.touch(tabId, windowId)));
+chrome.tabs.onUpdated.addListener((id, change, tab) => {
+  if ((change.status === "complete" || "audible" in change) && !tab.discarded) run(store.touch(id));
+  // A removal while frozen must also be applied when the page thaws.
+  if (change.frozen === false) syncFavicon(id, true);
+  else if (change.status === "complete" || (change.url && tab.status === "complete")) syncFavicon(id);
+});
+chrome.tabs.onRemoved.addListener((id, info) => run(store.removeTab(id, undefined, info.isWindowClosing)));
+chrome.tabs.onReplaced.addListener((added, removed) => run(store.removeTab(removed, added)));
+chrome.alarms.onAlarm.addListener(({ name }) => {
+  if (name === ALARM_NAME) run(sweep());
+});
+
+// An alarm can disappear across a restart. Check once on each worker wake.
+run(ensureAlarm());
