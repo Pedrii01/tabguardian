@@ -62,7 +62,8 @@ test("manual and owned membership, manual exclusions, title collisions and renam
 });
 
 test("legacy Tech prevents a duplicate Development group and weak providers can abstain", () => {
-  const tabs = [tab(1, "github.com/team/project", "Example"), tab(2, "gitlab.com/team/other", "Projects")];
+  // Exercise the broad intent on two dashboards without conflicting repository IDs.
+  const tabs = [tab(1, "github.com/pulls", "Example"), tab(2, "gitlab.com/issues", "Projects")];
   assert.equal(planAutoGroup({ tabs }).groups[0].contextId, "intent:development");
   assert.deepEqual(planAutoGroup({ tabs, groups: [{ id: 8, windowId: 1, title: "Work" }],
     ownedGroups: { 8: { owner: "tabguardian", category: "tech" } } }).groups, []);

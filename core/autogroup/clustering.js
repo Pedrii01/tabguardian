@@ -1,3 +1,4 @@
+import { differentWork, projectConflict } from "./constraints.js";
 import { selectCandidate } from "./similarity.js";
 
 function compatibleMembers(members, similarity, threshold) {
@@ -7,7 +8,11 @@ function compatibleMembers(members, similarity, threshold) {
   function score(i, j) {
     const lo = Math.min(i, j);
     const hi = Math.max(i, j);
-    return scores[hi][lo] ??= similarity.score(members[lo], members[hi]);
+    // Every pass checks every admitted pair, including pairs never retrieved
+    // by the model. A hard veto cannot pass even at a zero score threshold.
+    const a = members[lo], b = members[hi];
+    return scores[hi][lo] ??= (projectConflict(a.context, b.context) || differentWork(a.context, b.context))
+      ? -Infinity : similarity.score(a, b);
   }
   let best = [];
   for (let i = 0; i < members.length && !members[i].context.compared; i++) {

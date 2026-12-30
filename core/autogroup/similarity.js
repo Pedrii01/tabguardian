@@ -40,7 +40,8 @@ function focus({ context: ctx, match }, peer) {
   const known = knownTopics(ctx).find((m) => m.contextId === match.contextId);
   if (known) {
     const fields = known.evidence;
-    if (fields.length > 1) return 0.91;
+    // A heading describes the title field, not a second independent source.
+    if (fields.length > (fields.includes("documentation-heading") ? 2 : 1)) return 0.91;
     // A product host alone also covers jobs, login, billing, etc. Require
     // subject-oriented navigation when the entity itself is absent.
     const reference = /\b(docs|documentation|reference|guides?|tutorials?|start|installation|manual|learn)\b/

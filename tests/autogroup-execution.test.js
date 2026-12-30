@@ -380,3 +380,32 @@ test("a browsing-mode mismatch prevents both ownership recovery and undo", async
     assert.equal((await api.tabs.get(1)).groupId, result.created[0].groupId);
   }
 });
+
+test("a closed window is skipped and a newly opened window waits for the next plan", async () => {
+  const { api, plan, execute } = fixture();
+  const proposal = await plan();
+  const query = api.tabs.query;
+  api.tabs.query = async filters => {
+    const tabs = (await query(filters)).filter(t => t.windowId !== 2);
+    if (filters.windowId == null) {
+      for (const id of [91,92]) tabs.push({ ...tabs[0], id, windowId: 9, groupId: -1 });
+    }
+    return tabs;
+  };
+  const result = await execute(proposal);
+  assert.deepEqual(result.created.map(g => g.windowId), [1]);
+  assert.deepEqual(result.failures.map(f => f.reason), ["stale"]);
+  assert.deepEqual((await plan()).groups.map(g => g.windowId), [9]);
+});
+
+test("lexical proposals recheck downloads after the pending checkpoint", async () => {
+  const { api, plan, execute } = fixture();
+  const proposal = await plan();
+  let reads = 0;
+  api.downloads.search = async () => ++reads === 1 ? [] :
+    [{ state:"in_progress", referrer:"https://example.org/1" }];
+  const result = await execute(proposal);
+  assert.deepEqual(result.created.map(g => g.windowId), [2]);
+  assert.deepEqual(result.failures.map(f => f.reason), ["stale"]);
+  assert.equal((await api.tabs.get(1)).groupId, -1);
+});

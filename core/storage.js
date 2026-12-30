@@ -88,6 +88,20 @@ export function createStorage(api) {
   }
 
   return {
+    async getSubjectFirst() {
+      const { subjectFirst = false } = await local.get("subjectFirst");
+      if (typeof subjectFirst !== "boolean") throw new Error("Invalid AutoGroup mode.");
+      return subjectFirst;
+    },
+    setSubjectFirst: enabled => local.set({ subjectFirst: enabled === true }),
+    async getExtractionExclusions() {
+      const { extractionExclusions = [] } = await local.get("extractionExclusions");
+      if (!Array.isArray(extractionExclusions) || !extractionExclusions.every(site => typeof site === "string")) {
+        throw new Error("Invalid site exclusions.");
+      }
+      return extractionExclusions;
+    },
+    setExtractionExclusions: sites => local.set({ extractionExclusions: sites }),
     // This preference outlives the session-scoped tab and group IDs.
     async getAutoGroupEnabled() {
       return (await local.get("autoGroupEnabled")).autoGroupEnabled === true;

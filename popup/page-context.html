@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Page understanding · TabGuardian</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 8vh auto; max-width: 38rem; padding: 0 1.5rem; }
+    header { display:flex; align-items:center; gap:.75rem; font-weight:600; }
+    h1 { font-size:1.8rem; margin:1.5rem 0 .5rem; }
+    h2 { font-size:1.15rem; margin:2rem 0 .5rem; }
+    textarea, select, button { font: inherit; padding:.55rem .8rem; border-radius:.5rem; border:1px solid #888; }
+    textarea, select { display:block; width:100%; box-sizing:border-box; margin:.6rem 0; }
+    button { background:#4647bd; color:white; border:0; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:default; }
+    output { display:block; margin-top:.7rem; }
+  </style>
+</head>
+<body>
+  <header><img src="../icons/icon48.png" alt="" width="36" height="36">TabGuardian</header>
+  <h1>Page understanding</h1>
+  <label><input type="checkbox" id="subjectFirst" disabled> Use page understanding for AutoGroup (beta)</label>
+  <p>When you switch AutoGroup on, analyse up to 48 eligible inactive tabs locally.
+    Private, sensitive and excluded pages are skipped. Page text is never saved.
+    Turn this off to use the original title and URL mode on your next run.</p>
+  <output id="modeStatus" role="status"></output>
+  <h2>Local page check</h2>
+  <p>Run a local check on one inactive tab. TabGuardian reads the title, headings and page metadata.
+    On articles and documentation it may sample up to 1,000 characters of introductory text.
+    The check reports field counts, discards the text and leaves your groups unchanged.</p>
+  <h2>Excluded sites</h2>
+  <label for="sites">Enter one hostname per line. Each entry includes its subdomains.</label>
+  <textarea id="sites" rows="4" placeholder="example.org" spellcheck="false" disabled></textarea>
+  <button id="save" disabled>Save exclusions</button>
+  <output id="saved"></output>
+  <h2>Check a page</h2>
+  <p>Only eligible tabs in normal windows are listed. Incognito tabs are excluded.
+    Site exclusions apply to both this check and the optional AutoGroup page analysis.</p>
+  <select aria-label="Page to check" id="pages"></select>
+  <button id="check" disabled>Check locally</button>
+  <button id="refresh">Refresh list</button>
+  <output id="result"></output>
+  <script type="module" src="page-context.js"></script>
+</body>
+</html>

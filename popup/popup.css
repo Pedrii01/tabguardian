@@ -80,9 +80,6 @@ html, body {
 
 .icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
 .icon-btn:active { transform: scale(0.92); }
-.icon-btn.is-spinning svg { animation: spin 0.6s linear; }
-
-@keyframes spin { to { transform: rotate(360deg); } }
 
 .auto-group {
   display: flex;
@@ -369,8 +366,8 @@ dialog::backdrop { background: #17223655; }
 dialog header { justify-content: space-between; }
 dialog h2 { font-size: 16px; margin: 0; }
 #targetName { color: var(--text-secondary); font-size: 12px; margin: 4px 0 14px; }
-#choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.choice { display: grid; justify-items: center; gap: 4px; font-size: 10px; padding: 5px 0; border-radius: 8px; }
+#choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.choice { display: grid; justify-items: center; align-content: start; gap: 4px; font-size: 11px; line-height: 1.25; padding: 5px 0; border-radius: 8px; }
 .choice:hover, .choice[aria-pressed="true"] { background: var(--accent-soft); }
 .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .choice img { width: 64px; max-width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: contain; }
@@ -407,3 +404,15 @@ dialog h2 { font-size: 16px; margin: 0; }
 .working-badge { background: var(--accent-soft); color: var(--accent); padding: 2px 5px; border-radius: 5px; font-weight: 600; }
 #downloadNote { margin: 0; font-size: 12px; padding: 6px 16px; color: var(--text-secondary); background: var(--accent-soft); }
 .tab-list > .empty-state { margin: 15px 4px; }
+
+#groupMode {
+  align-self: flex-start;
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+#groupMode:hover { text-decoration: underline; }

@@ -3,12 +3,23 @@ import { exclusion, extractContext } from "./context.js";
 import { detectTopics, topicIndex } from "./topics.js";
 import { detectIntents } from "./intents.js";
 import { cluster } from "./clustering.js";
-import { lexicalSimilarity, thresholds } from "./similarity.js";
+import { lexicalSimilarity, selectCandidate, thresholds } from "./similarity.js";
 import { intents, ownership, validContext } from "./metadata.js";
+import { protectedActivity } from "./semantic/embeddings.js";
+import { referenceConflict, taskConstraints } from "./constraints.js";
+import { candidates, pairKey } from "./semantic/task-context.js";
 
 // URLs and raw titles are needed for stale-plan checks only. They never enter
 // the serializable plan, response or journal. Only plans built here can execute.
 const snapshots = new WeakMap();
+// Request-local checks only. Never serialize page snapshots in an operation.
+const guards = new WeakMap();
+export const guardFor = plan => guards.get(plan);
+
+function verified(semantic, a, b, contextId) {
+  const edge = semantic?.edges.get(pairKey(a, b));
+  return edge?.reason === "verified-reference" && edge.contextId === contextId;
+}
 
 export function snapshotFor(plan) {
   if (!snapshots.has(plan)) throw new Error("Expected a validated local plan.");
@@ -71,7 +82,7 @@ function validate(plan, snapshot, config) {
 }
 
 export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements = {}, warnings = [] },
-    { similarity = lexicalSimilarity, limits = {} } = {}) {
+    { similarity = lexicalSimilarity, limits = {}, evidence, exclusions, guard } = {}) {
   const config = { ...thresholds, ...limits };
   if (Object.values(config).some((value) => !Number.isFinite(value) || value < 0 || value > 1)) {
     throw new Error("Invalid confidence limits.");
@@ -85,7 +96,7 @@ export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements 
   for (const tab of [...tabs].sort((a, b) => a.id - b.id)) {
     if (!validId(tab.id) || seen.has(tab.id)) throw new Error("Invalid tab collection.");
     seen.add(tab.id);
-    const reason = exclusion(tab, placements);
+    const reason = exclusion(tab, placements) || exclusions?.get(tab.id) || (protectedActivity(tab) && "protected");
     if (reason) {
       skip(tab.id, reason);
       continue;
@@ -99,16 +110,73 @@ export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements 
   }
   // Partition before scoring so a second window can never supply a quorum
   // or influence the vocabulary of an incognito window.
-  for (const contexts of windows.values()) {
+  for (const [key, contexts] of windows) {
     const { windowId, incognito } = contexts[0];
     const remaining = new Set(contexts.map((ctx) => ctx.id));
     const index = topicIndex(contexts);
     const topics = (ctx) => detectTopics(ctx, index, contexts.length);
-    for (const detect of [topics, detectIntents]) {
-      const available = contexts.filter((ctx) => remaining.has(ctx.id) && !reasons.has(ctx.id));
-      const blocked = (match) => conflict({ ...match, windowId, incognito }, groups, ownedGroups, warnings, tabs);
-      for (const candidate of cluster(available, detect, similarity, config, skip, blocked)) {
+    const semantic = evidence?.get(key);
+    // Resolve weak pairs before complete-link admission. Never reopen a
+    // skipped tab or promote a whole bucket because one pair was verified.
+    const topicScorer = { score(a, b) {
+      const left = a.context.id, right = b.context.id;
+      if (a.match.evidence.includes("documentation-heading") || b.match.evidence.includes("documentation-heading")) {
+        if (referenceConflict(a.context) || referenceConflict(b.context)) return 0;
+      }
+      const score = similarity.score(a, b);
+      return score < config.topicRelationship && verified(semantic, left, right, a.match.contextId)
+        ? thresholds.topicRelationship : score;
+    } };
+    const blocked = (match) => conflict({ ...match, windowId, incognito }, groups, ownedGroups, warnings, tabs);
+    // Reconstruct deterministic vetoes when no scored evidence survived.
+    // Complete-link admission also checks identities outside retrieval.
+    const constraints = semantic ?? taskConstraints(candidates(
+      contexts, blocked));
+    for (const ctx of contexts) {
+      const reason = constraints.blocked.get(ctx.id);
+      if (reason) skip(ctx.id, reason);
+      if (constraints.isolated.has(ctx.id)) {
+        const { match, ambiguous } = selectCandidate(topics(ctx), config);
+        if (ambiguous) skip(ctx.id, "ambiguous");
+        else if (match && blocked(match)) skip(ctx.id, "existing-context");
+      }
+    }
+    const specific = new Map(contexts.map(ctx => [ctx.id, selectCandidate(topics(ctx), config).match?.contextId]));
+    const passes = semantic ? [topics, semantic.detect, detectIntents] : [topics, detectIntents];
+    for (const detect of passes) {
+      const taskPass = detect === semantic?.detect;
+      const eligible = contexts.filter((ctx) => remaining.has(ctx.id) && !reasons.has(ctx.id) &&
+        (taskPass || !constraints.isolated.has(ctx.id)));
+      const base = taskPass ? semantic.similarity : detect === topics ? topicScorer : similarity;
+      // Explicit task/workflow conflicts also veto lexical and broad intent passes.
+      const scorer = { score(a, b) {
+        const left = a.context, right = b.context;
+        if (semantic?.veto?.has(pairKey(left.id, right.id))) return -Infinity;
+        if ((left.issue || right.issue) && left.project !== right.project &&
+            !(taskPass && semantic.edges.get(pairKey(left.id, right.id))?.reason === "supporting-document")) {
+          return -Infinity;
+        }
+        if (detect === detectIntents) {
+          // A broad fallback category cannot erase two distinct specific goals.
+          const x = specific.get(left.id), y = specific.get(right.id);
+          if (x && y && x !== y) return -Infinity;
+        }
+        return base.score(a, b);
+      } };
+      for (const candidate of cluster(eligible, detect, scorer, config, skip, blocked)) {
+        if (plan.groups.some((g) => g.windowId === windowId && g.incognito === incognito &&
+            g.contextId === candidate.contextId)) {
+          for (const member of candidate.members) skip(member.tabId, "existing-context");
+          continue;
+        }
         const tabIds = candidate.members.map((m) => m.tabId);
+        if (detect === topics && semantic) {
+          for (const member of candidate.members) {
+            if (tabIds.some((id) => verified(semantic, member.tabId, id, candidate.contextId))) {
+              member.evidence = [...member.evidence, "verified-reference", "local-embedding"];
+            }
+          }
+        }
         const color = candidate.type === "topic" ? "blue" : intents[candidate.contextId.slice(7)];
         const group = { ...candidate, windowId, incognito, tabIds, color };
         for (const id of tabIds) remaining.delete(id);
@@ -120,5 +188,6 @@ export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements 
     }
   }
   plan.skipped = [...reasons].sort(([a], [b]) => a - b).map(([tabId, reason]) => ({ tabId, reason }));
+  if (guard) guards.set(plan, guard);
   return validate(plan, snapshot, config);
 }

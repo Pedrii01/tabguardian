@@ -21,6 +21,19 @@ const interval = byId("autoSuspendSelect");
 const bulk = byId("suspendAllBtn");
 const autoGroup = byId("autoGroupToggle");
 
+if (!preview && api.runtime.getManifest().permissions.includes("offscreen")) {
+  const mode = byId("groupMode");
+  mode.onclick = () => api.runtime.openOptionsPage();
+  const showMode = enabled => {
+    mode.hidden = false;
+    mode.textContent = "Next AutoGroup run · " + (enabled ? "Page understanding (beta)" : "Titles and URLs") + " ⚙";
+  };
+  store.getSubjectFirst().then(showMode).catch(() => showError("Couldn’t load AutoGroup mode."));
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.subjectFirst) showMode(changes.subjectFirst.newValue);
+  });
+}
+
 const notices = {
   "failed-enable": "AutoGroup couldn’t finish. Check your Chrome groups before trying again.",
   "partial-enable": "Some groups couldn’t be set up. Unverified groups were left alone.",
@@ -36,7 +49,6 @@ function renderSwitch() {
   autoGroup.setAttribute("aria-busy", String(state.switching));
   byId("autoGroupState").textContent = state.switching ? (enabled ? "Restoring…" : "Grouping…") :
     enabled === undefined ? "Unavailable" : enabled ? "ON" : "OFF";
-  byId("autoGroupHint").textContent = enabled ? "New tabs stay ungrouped" : "Group related tabs across all windows";
   const note = byId("autoGroupNote");
   note.textContent = notices[state.autoGroup?.notice] ?? "";
   note.hidden = !note.textContent;
@@ -53,7 +65,7 @@ async function syncSwitch() {
   } catch {
     if (request !== statusRequest) return;
     state.autoGroup = null;
-    showError("Couldn’t check AutoGroup. Refresh to try again.");
+    showError("Couldn’t check AutoGroup. Reopen the popup to try again.");
   }
   state.switching = false;
   renderSwitch();
@@ -65,6 +77,10 @@ autoGroup.onclick = () => act(async () => {
   renderSwitch();
   try {
     const result = await api.runtime.sendMessage({ type: "AUTOGROUP_TOGGLE", enabled: !state.autoGroup.enabled });
+    if (result?.reason === "page-limit") {
+      showError("Page understanding supports up to 48 eligible tabs. Close some tabs or select Titles and URLs.");
+      return;
+    }
     if (!result || result.status === "error") throw new Error();
   } catch {
     showError("AutoGroup was interrupted. Check the current state before trying again.");
@@ -312,7 +328,7 @@ async function loadAndRender() {
       })),
       api.tabGroups.query({}),
       store.getWorkspace().catch(() => {
-        showError("Couldn't load assignments or ownership. Refresh to try again.");
+        showError("Couldn't load assignments or ownership. Reopen the popup to try again.");
         return { tabCharacters: {}, ownedGroups: {} };
       }),
     ]);
@@ -336,7 +352,7 @@ async function loadAndRender() {
   } catch (error) {
     if (request !== generation) return;
     byId("subtitle").textContent = "Couldn't refresh tabs";
-    showError(error.message || "Unable to load tabs. Try refreshing.");
+    showError(error.message || "Unable to load tabs. Try reopening the popup.");
   }
 }
 
@@ -350,7 +366,7 @@ async function act(operation) {
   try {
     await operation();
   } catch (error) {
-    showError(error.message || "Action failed. Try refreshing.");
+    showError(error.message || "Action failed. Try reopening the popup.");
   } finally {
     state.busy = false;
     renderSwitch();
@@ -396,18 +412,9 @@ function wireLiveUpdates() {
 }
 
 byId("closePicker").onclick = () => picker.close();
-byId("refreshBtn").onclick = async (event) => {
-  const button = event.currentTarget;
-  button.classList.add("is-spinning");
-  showError("");
-  state.heaps.clear();
-  await syncSwitch();
-  await loadAndRender();
-  button.classList.remove("is-spinning");
-};
 bulk.onclick = () => act(async () => {
   const failures = await discardInactive(api, state.tabs);
-  if (failures.length) showError(`Couldn't suspend ${failures.length} tab(s). Please refresh.`);
+  if (failures.length) showError(`Couldn't suspend ${failures.length} tab(s). Reopen the popup to retry.`);
 });
 
 for (const button of document.querySelectorAll(".chip")) {

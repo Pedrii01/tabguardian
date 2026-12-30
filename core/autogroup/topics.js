@@ -1,20 +1,5 @@
 import { termWeight } from "./context.js";
-
-// Aliases for especially common or ambiguous entities. Other topics are
-// discovered from repeated phrases and corroborated terms in this batch.
-const entities = [
-  ["Redis", /\bredis\b/, "redis.io"],
-  ["PostgreSQL", /\b(postgresql|postgres|pgsql)\b/, "postgresql.org"],
-  ["React", /\b(reactjs|react js|react)\b/, "react.dev", "reactjs.org"],
-  ["Kubernetes", /\b(kubernetes|k8s)\b/, "kubernetes.io"],
-  ["Machine learning", /\bmachine learning\b/],
-  ["Operating systems", /\boperating systems?\b/],
-  ["TypeScript", /\btypescript\b/, "typescriptlang.org"],
-  ["JavaScript", /\bjavascript\b/],
-  ["Python", /\bpython\b/, "python.org"],
-  ["Docker", /\bdocker\b/, "docker.com"],
-  ["Next.js", /\bnext ?js\b/, "nextjs.org"],
-];
+import { entities } from "./entities.js";
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 function topic(title, confidence, evidence) {
@@ -37,20 +22,31 @@ export function knownTopics(context) {
     const evidence = [];
     const official = domains.some(context.site);
     const inPath = pattern.test(context.pathText);
-    const inTitle = pattern.test(context.titleText);
+    const entity = context.titleText.match(pattern);
     if (!official && ordinaryUse(name, context.titleText + " " + context.pathText)) continue;
     if (official) evidence.push("official-domain");
     if (inPath) evidence.push(context.repo ? "repository" : "url-path");
-    if (inTitle) evidence.push("title-entity");
+    if (entity) evidence.push("title-entity");
     if (!evidence.length) continue;
     // Count independent fields. A bare mention in prose needs corroboration,
     // while a heading, official site or repository can stand on its own.
-    const position = context.titleText.search(pattern);
-    const primary = position === 0 || (position > 0 && /^(intro(duction)? to|learn|understanding|using|guide to) $/.test(
-      context.titleText.slice(0, position)));
+    const prefix = entity && context.titleText.slice(0, entity.index);
+    const suffix = entity && context.titleText.slice(entity.index + entity[0].length);
+    // Separators have already been normalized. Require the entire heading
+    // and the entity's own documentation label, never an incidental mention.
+    const heading = /^(introduction|overview|getting started) $/.test(prefix) &&
+      /^ (docs|documentation|reference|developer guide|manual)$/.test(suffix);
+    const primary = heading || prefix === "" ||
+      /^(intro(duction)? to|learn|understanding|using|guide to) $/.test(prefix);
     const confidence = evidence.length > 1 ? 0.99 : official ? 0.97 :
       inPath && context.repo ? 0.96 : primary ? 0.94 : inPath ? 0.88 : 0.85;
+    if (heading) evidence.push("documentation-heading");
     found.push({ ...topic(name, confidence, evidence), primary });
+  }
+  // The official landing title starts with Node.js and describes running
+  // JavaScript. Keep both hypotheses on comparison and third-party pages.
+  if (context.site("nodejs.org") && !context.compared && /^node ?js run javascript\b/.test(context.titleText)) {
+    return found.filter(m => m.contextId !== "topic:javascript");
   }
   return found;
 }

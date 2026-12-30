@@ -1,14 +1,19 @@
 import { validId } from "../relationships.js";
+import { readActivity } from "../tabs.js";
+import { protectedActivity } from "./semantic/embeddings.js";
 import { GroupConflict, ownsEntry } from "./metadata.js";
 import { nativeChange } from "../groups.js";
 import { exclusion } from "./context.js";
-import { conflict, snapshotFor } from "./planner.js";
+import { conflict, guardFor, snapshotFor } from "./planner.js";
 import { appearance, checkpoint, exactMembers, finishRun, flagUnconfirmed, layout, sameAppearance, sameLayout } from "./journal.js";
 
 export const normalTabs = (api, options = {}) => api.tabs.query({ windowType: "normal", ...options });
 
 async function revalidate(api, store, group, snapshot, order, warnings) {
   const { windowId, tabIds } = group;
+  // Lexical fallback must observe the same live activity protections.
+  const activity = await readActivity(api, await normalTabs(api));
+  if (activity.some(tab => tabIds.includes(tab.id) && protectedActivity(tab))) return null;
   const [state, groups, tabs] = await Promise.all([
     store.getGroupState(), api.tabGroups.query({ windowId }), normalTabs(api, { windowId }),
   ]);
@@ -20,7 +25,8 @@ async function revalidate(api, store, group, snapshot, order, warnings) {
     const original = snapshot[id];
     // Our own preceding batch in this window may have shifted tab indices.
     const expectedIndex = order?.after ? order.after.findIndex(([tabId]) => tabId === id) : original.index;
-    if (!current || exclusion(current, state.placements) || current.windowId !== original.windowId ||
+    if (!current || protectedActivity(current) ||
+        exclusion(current, state.placements) || current.windowId !== original.windowId ||
         (current.index !== undefined && current.index !== expectedIndex) ||
         Boolean(current.incognito) !== original.incognito || current.url !== original.url ||
         current.title !== original.title) return null;
@@ -45,7 +51,7 @@ async function inspectCreated(api, store, entry, snapshot) {
   return { group, tabs, state, unchanged };
 }
 
-async function createGroup(api, store, journal, group, snapshot) {
+async function createGroup(api, store, journal, group, snapshot, guard) {
   const { windowId, tabIds, type, contextId, title, color } = group;
   const op = journal.active;
   const order = op.windows[windowId];
@@ -59,6 +65,7 @@ async function createGroup(api, store, journal, group, snapshot) {
     previous: live.previous, intended: { title, color, collapsed: false } };
   await checkpoint(api, journal);
   // The checkpoint can yield to a manual move, navigation or window closure.
+  if (guard && !await guard(tabIds)) return "stale";
   const latest = await revalidate(api, store, group, snapshot, order, journal.warnings);
   if (!latest || !sameLayout(before, layout(latest.tabs))) return "stale";
 
@@ -144,7 +151,7 @@ export async function executePlan(api, store, plan, journal, operationId = crypt
   for (const [index, group] of plan.groups.entries()) {
     let reason;
     try {
-      reason = await createGroup(api, store, journal, group, snapshot);
+      reason = await createGroup(api, store, journal, group, snapshot, guardFor(plan));
     } catch {
       reason = "native-or-storage-failure";
     }

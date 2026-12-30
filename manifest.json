@@ -3,6 +3,7 @@
   "name": "TabGuardian",
   "short_name": "TabGuardian",
   "version": "0.4.0",
+  "options_page": "popup/page-context.html",
   "description": "A calmer way to manage tabs, memory and browsing clutter.",
   "action": {
     "default_popup": "popup/popup.html",

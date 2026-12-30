@@ -3,6 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "model:prepare": "node scripts/model-assets.js",
+    "benchmark": "node scripts/benchmark.js",
+    "benchmark:sessions": "node scripts/sessions/benchmark.js",
+    "build:dev": "node scripts/build.js --dev",
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

@@ -4,17 +4,33 @@ import { executePlan, normalTabs } from "./executor.js";
 import { readJournal, recoverRun } from "./journal.js";
 import { undoLast } from "./undo.js";
 import { recoverToggle, setEnabled } from "./toggle.js";
+import { browserPlanner } from "./semantic/browser.js";
 
 const transitioning = new WeakSet();
 
 export function createAutoGroup(api, store) {
+  const enhanced = browserPlanner(api, store);
   async function plan(current) {
     const [tabs, groups, metadata, journal] = await Promise.all([
       normalTabs(api), api.tabGroups.query({}), store.inspectGrouping(), current ?? readJournal(api),
     ]);
     const warnings = [...(journal.warnings ?? []), ...(journal.active?.entries ?? [])];
     if (journal.active?.pending) warnings.push(journal.active.pending);
-    return planAutoGroup({ tabs, groups, warnings, ...metadata });
+    const input = { tabs, groups, warnings, ...metadata };
+    if (current && await store.getSubjectFirst()) {
+      const result = await enhanced?.(input, true);
+      if (!result || !await store.getSubjectFirst()) throw new Error("Page analysis unavailable.");
+      return result.plan;
+    }
+    if (current && enhanced) {
+      try {
+        const result = await enhanced(input);
+        if (result) return result.plan;
+      } catch {
+        // Inference and activity availability are optional. Do not log tab data.
+      }
+    }
+    return planAutoGroup(input);
   }
 
   function command(action, enabled) {
@@ -64,7 +80,9 @@ export function registerAutoGroup(api, store) {
   api.runtime.onMessage?.addListener((message, sender, respond) => {
     const action = commands.get(message?.type);
     if (!action || sender.id !== api.runtime.id || sender.url !== api.runtime.getURL("popup/popup.html")) return;
-    action(message.enabled).then(respond, () => respond({ status: "error", reason: "operation-unavailable" }));
+    action(message.enabled).then(respond, error => respond({ status: "error",
+      reason: error instanceof RangeError && error.message === "Page analysis limit exceeded."
+        ? "page-limit" : "operation-unavailable" }));
     return true;
   });
 }

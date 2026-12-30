@@ -1,5 +1,9 @@
+import { entities } from "./entities.js";
+import { implementationRole } from "./constraints.js";
 import { placement } from "./metadata.js";
 import { validId } from "../relationships.js";
+
+export { projectConflict } from "./constraints.js";
 
 export function exclusion(tab, placements = {}) {
   if (!validId(tab.id) || !validId(tab.windowId)) return "invalid-id";
@@ -42,7 +46,32 @@ const ignored = new Set((`a an the this these for from to of by it is and or in 
   navigation menu links more read here click result request next previous back`).split(/\s+/));
 
 export const words = (text) => text.normalize("NFKC").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+export const usefulTerm = word => /^[a-z]{3,22}$/.test(word) && !ignored.has(word);
 export const domain = (host, name) => host === name || host.endsWith("." + name);
+
+// Keep punctuation until the name boundary is known. Normalizing first
+// would turn "Project North-Star" into a spurious project called North.
+function projectName(title, segments, compared) {
+  if (compared) return;
+  const match = /^project\s+([a-z][a-z0-9]{3,30})(\s+[-–—]\s+|\s*:\s*|\s+)(.+)$/i.exec(title.trim());
+  if (!match) return;
+  const [, rawName, separator, description] = match;
+  const name = rawName.toLowerCase();
+  const detail = words(description.split("|")[0]).join(" ");
+  if (!detail || ignored.has(name) || vocabulary.has(name) || implementationRole.test(name) ||
+      /^(management|planning|status|tracking|schedule|budget)$/.test(name) ||
+      entities.some(([, pattern]) => pattern.test(name))) return;
+
+  // A separate label or an exact path segment corroborates the name.
+  // Avoid substring matches, query strings, repository owners and branding.
+  if (separator.trim() || segments.some(segment => segment.toLowerCase() === name)) return name;
+  // For inline titles, require an implementation role. Don't truncate an
+  // ambiguous multiword name, or infer a name from a generic dashboard.
+  if (detail === "dashboard" || !implementationRole.test(detail)) return;
+  const [first, second] = detail.split(" ");
+  if (implementationRole.test(first) || entities.some(([, pattern]) => pattern.test(first)) ||
+      (/^[a-z]/.test(description) && implementationRole.test(second))) return name;
+}
 
 export function extractContext(tab) {
   const url = pageUrl(tab.url);
@@ -59,12 +88,16 @@ export function extractContext(tab) {
   // Exclude opaque video IDs, repository owners, query strings and fragments.
   const segments = video ? [] : repo ? [path[1]] : path;
   const project = repo ? host + "/" + path.slice(0, 2).join("/").toLowerCase() : null;
+  const issue = project && url.pathname.match(/^\/[^/]+\/[^/]+\/(?:-\/)?issues\/(\d+)(?:\/|$)/)?.[1];
   const branding = new Set(words(host));
   const lines = title.split(/\s+[|–—-]\s+|[|:]/).filter((line, i) =>
     i === 0 || !words(line).every((token) => branding.has(token)));
   const titleText = words(lines.join(" ")).join(" ");
+  const titleSuffix = lines.length > 1 ? words(lines.at(-1)).join(" ") : "";
   const pathText = words(segments.join(" ")).join(" ");
-  const useful = (word) => /^[a-z]{3,22}$/.test(word) && !ignored.has(word) && !branding.has(word);
+  const compared = /\b(vs|versus|compare|comparing|comparisons?|alternatives?)\b/.test(titleText + " " + pathText);
+  const namedProject = projectName(title, segments, compared);
+  const useful = word => usefulTerm(word) && !branding.has(word);
   const terms = new Set();
   const phrases = new Set();
   const distinctive = new Set();
@@ -84,6 +117,7 @@ export function extractContext(tab) {
     }
   }
   return { id: tab.id, windowId: tab.windowId, incognito: Boolean(tab.incognito),
-    host, site, repo, project, video, page: url.origin + url.pathname.slice(0, 1024), titleText, pathText, terms, phrases, distinctive,
-    compared: /\b(vs|versus|compare|comparing|comparisons?|alternatives?)\b/.test(titleText + " " + pathText) };
+    host, site, repo, project, issue: issue || undefined, namedProject, video, page: url.origin + url.pathname.slice(0, 1024),
+    titleText, titleSuffix, pathText, terms, phrases, distinctive,
+    compared };
 }

@@ -1,11 +1,11 @@
 # TabGuardian
 
-A Manifest V3 Chrome extension for organising tabs across windows with native Chrome groups, suspending inactive pages and assigning character favicons to individual tabs. It runs directly from the repository with no build step.
+A Manifest V3 Chrome extension for organising tabs across windows with native Chrome groups, suspending inactive pages and assigning character favicons to individual tabs. The repository root runs with lexical AutoGroup and no build step. For on-device semantic grouping, use the [local model build and Chrome checks](SEMANTIC.md).
 
 ## Load in Chrome
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Choose **Load unpacked** and select the repository root containing `manifest.json`. For an existing unpacked installation, click **Reload**.
+2. Choose **Load unpacked** and select `dist/production` for the semantic build, `dist/development` for diagnostics or the repository root for lexical grouping. Use one installation per profile. After rebuilding the same folder, click **Reload**.
 3. Allow access to the sites where you want custom icons. To follow a tab across domains, choose **On all sites** under the extension's site access settings.
 4. If Chrome prompts for the downloads permission, allow it so TabGuardian can check for transfers before suspending pages.
 5. Pin TabGuardian from the extensions menu and open it from the toolbar.
@@ -48,7 +48,7 @@ await chrome.runtime.sendMessage({ type: "AUTOGROUP_TOGGLE", enabled: false })
 
 Enabling builds a complete local plan using titles, meaningful URL segments and domain rules. It first looks for specific subjects, then considers nine broader intents. Each group requires two eligible ungrouped tabs in one window. The planner skips ambiguous matches, existing contexts, protected tabs and manual placements. Repeated ON requests do nothing while enabled. The result includes created groups, skipped tabs, failures and any unconfirmed native group IDs.
 
-For read-only inspection, call `createAutoGroup(api, store).plan()` from `core/autogroup/engine.js` with the Chrome API or test mock and `createStorage(api)`. The returned plan contains confidence scores, evidence labels and skip reasons. Scores are rule strengths. The planner keeps raw navigation snapshots in memory for revalidation.
+For read-only lexical inspection, call `createAutoGroup(api, store).plan()` from `core/autogroup/engine.js` with the Chrome API or test mock and `createStorage(api)`. The returned plan contains confidence scores, evidence labels and skip reasons. Scores are rule strengths. The planner keeps raw navigation snapshots in memory for revalidation. Packaged builds also evaluate [local semantic evidence](SEMANTIC.md) on explicit runs, between specific topics and broad intents.
 
 Each page must identify the same subject independently and pass a relationship check against every other member. A comparison page needs a clear subject in its title backed by an official site, repository or URL path. It can join a group with a non-comparison page. It cannot supply the initial evidence for a new subject.
 
