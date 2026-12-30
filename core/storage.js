@@ -88,6 +88,11 @@ export function createStorage(api) {
   }
 
   return {
+    // This preference outlives the session-scoped tab and group IDs.
+    async getAutoGroupEnabled() {
+      return (await local.get("autoGroupEnabled")).autoGroupEnabled === true;
+    },
+    setAutoGroupEnabled: (enabled) => local.set({ autoGroupEnabled: enabled }),
     async getSettings() {
       const { autoSuspendMinutes, showHeap } = await local.get(["autoSuspendMinutes", "showHeap"]);
       return {

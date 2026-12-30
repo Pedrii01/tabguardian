@@ -56,6 +56,16 @@ export function observeGroups(api, store) {
   });
   api.tabs.onMoved.addListener((id) => moved(id));
   api.tabs.onAttached.addListener((id) => store.markManual(id).catch(report));
+  // Dragging a whole native group can preserve every membership and title.
+  // Record that placement decision before a subsequent toggle can undo it.
+  api.tabGroups.onMoved?.addListener(({ id }) => {
+    withGroupLock(async () => {
+      const { ownedGroups } = await store.getGroupState();
+      if (ownedGroups[id]?.source !== "autogroup") return;
+      const tabs = await api.tabs.query({ groupId: id });
+      await Promise.all(tabs.map((tab) => store.markManual(tab.id)));
+    }).catch(report);
+  });
   api.tabGroups.onRemoved.addListener(({ id }) => store.removeGroup(id).catch(report));
 }
 

@@ -135,9 +135,9 @@ async function createGroup(api, store, journal, group, snapshot) {
 
 // Called only under the engine's operation lock. The plan is complete before
 // the first journal write. Each window/context gets exactly one creation call.
-export async function executePlan(api, store, plan, journal) {
+export async function executePlan(api, store, plan, journal, operationId = crypto.randomUUID()) {
   const snapshot = snapshotFor(plan);
-  const op = { id: crypto.randomUUID(), entries: [], windows: {} };
+  const op = { id: operationId, entries: [], windows: {} };
   const failures = [];
   const unconfirmed = [];
   journal.active = op;

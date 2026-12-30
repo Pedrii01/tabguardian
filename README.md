@@ -24,27 +24,29 @@ The preview embeds the same popup with in-memory Chrome APIs and sample data. Re
 
 ## Native Chrome groups
 
-The **All** view shows **Manually created groups**, **TabGuardian categorised groups** and **Ungrouped tabs** in that order. Group names, colours, membership and collapsed state come from Chrome. Clicking a group header expands or collapses that group in Chrome.
+The **All tabs** view shows **Your Groups** and **Ungrouped Tabs**. When AutoGroup is on, **Auto Groups** appears between them for groups with verified TabGuardian ownership. Group names, colours, membership and collapsed state come from Chrome. Clicking a group header expands or collapses that group in Chrome.
 
-TabGuardian observes Chrome group changes. Opening a tab, loading the preview, navigating or restarting the browser leaves group membership, names and colours alone. This version has no AutoGroup button.
+**AutoGroup** starts off. Turn it on to organise eligible ungrouped tabs once across all accessible normal windows. Each native group stays within its window. New tabs remain ungrouped. Reopening the popup, navigating or restarting the browser does not trigger another run.
+
+Turn AutoGroup off to reverse that run. Edited or moved groups stay in place under **Your Groups**. If a temporary failure interrupts restoration, the switch stays on and you can switch off again to retry. An empty run never reverses an earlier operation.
 
 Move tabs in Chrome or choose **Ungroup** on a TabGuardian group member in the popup. Group membership changes and moves between windows are tracked as manual placement decisions for the session.
 
-A group you created remains manual even if it shares a category name. Closing a group clears its metadata. Ownership and exclusions survive background worker restarts. After a browser restart, extension update or extension reload, TabGuardian treats surviving groups as manual because Chrome can reuse numeric IDs.
+A group you created remains manual even if it shares a category name. Closing a group clears its metadata. Ownership and exclusions survive background worker restarts. The switch preference survives a browser restart, extension update or extension reload. The session journal expires, so TabGuardian treats surviving groups as manual and leaves them in place when you switch off.
 
 ## AutoGroup core
 
-The AutoGroup service worker commands are available for integration testing. The popup has no AutoGroup controls yet. Chrome events only observe group changes. Use a separate test profile because Run changes real native groups across all accessible normal windows.
+The popup sends an explicit target state to the worker. The worker serializes changes and links the setting to a single session operation. Use a separate test profile because enabling AutoGroup changes real native groups across all accessible normal windows.
 
 In the extension popup's DevTools console, send one of the following commands at a time. Only the packaged `popup/popup.html` can invoke them. The web preview cannot issue these commands.
 
 ```js
 await chrome.runtime.sendMessage({ type: "AUTOGROUP_STATUS" })
-await chrome.runtime.sendMessage({ type: "AUTOGROUP_RUN" })
-await chrome.runtime.sendMessage({ type: "AUTOGROUP_UNDO" })
+await chrome.runtime.sendMessage({ type: "AUTOGROUP_TOGGLE", enabled: true })
+await chrome.runtime.sendMessage({ type: "AUTOGROUP_TOGGLE", enabled: false })
 ```
 
-Run builds a complete local plan using titles, meaningful URL segments and domain rules. It first looks for specific subjects, then considers nine broader intents. Each group requires two eligible ungrouped tabs in one window. The planner skips ambiguous matches, existing contexts, protected tabs and manual placements. A second click with no new groups preserves the previous undo. The result includes created groups, skipped tabs, failures and any unconfirmed native group IDs.
+Enabling builds a complete local plan using titles, meaningful URL segments and domain rules. It first looks for specific subjects, then considers nine broader intents. Each group requires two eligible ungrouped tabs in one window. The planner skips ambiguous matches, existing contexts, protected tabs and manual placements. Repeated ON requests do nothing while enabled. The result includes created groups, skipped tabs, failures and any unconfirmed native group IDs.
 
 For read-only inspection, call `createAutoGroup(api, store).plan()` from `core/autogroup/engine.js` with the Chrome API or test mock and `createStorage(api)`. The returned plan contains confidence scores, evidence labels and skip reasons. Scores are rule strengths. The planner keeps raw navigation snapshots in memory for revalidation.
 

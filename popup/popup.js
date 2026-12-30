@@ -1,4 +1,5 @@
-import { observeGroups, partitionTabs, ungroupTab } from "../core/groups.js";
+import { popupWorkspace } from "./sections.js";
+import { ungroupTab } from "../core/groups.js";
 import { characters, getCharacter } from "../core/character-library.js";
 import { createStorage, intervals } from "../core/storage.js";
 import { activitySnapshot, discardInactive, eligible, filterTabs, HEAVY_MIB, readActivity } from "../core/tabs.js";
@@ -6,12 +7,11 @@ import { supportsFavicon } from "../core/favicon.js";
 
 // Never delegate a website interaction to the browser's extension APIs.
 const preview = location.protocol !== "chrome-extension:" || new URLSearchParams(location.search).has("preview");
-const api = preview ? (await import("../preview/mock-chrome.js")).createMockChrome() : chrome;
+const api = preview ? (await import("../preview/mock-chrome.js")).createPreviewChrome() : chrome;
 const store = createStorage(api);
-// Only the preview lacks a background worker to observe native changes.
-if (preview) observeGroups(api, store);
 const state = {
   tabs: [], groups: [], tabCharacters: {}, ownedGroups: {},
+  autoGroup: null, switching: false,
   filter: "all", windows: [], heaps: new Map(), busy: false,
 };
 const byId = (id) => document.getElementById(id);
@@ -19,6 +19,59 @@ const picker = byId("picker");
 const heapToggle = byId("heapToggle");
 const interval = byId("autoSuspendSelect");
 const bulk = byId("suspendAllBtn");
+const autoGroup = byId("autoGroupToggle");
+
+const notices = {
+  "failed-enable": "AutoGroup couldn’t finish. Check your Chrome groups before trying again.",
+  "partial-enable": "Some groups couldn’t be set up. Unverified groups were left alone.",
+  "retry-disable": "Some changes couldn’t be restored. Switch AutoGroup off again to retry.",
+  "partial-disable": "Some groups or tab positions couldn’t be safely restored. They were left as they are.",
+  "session-ended": "The previous session ended. Switching off will leave existing groups in place.",
+};
+
+function renderSwitch() {
+  const enabled = state.autoGroup?.enabled;
+  autoGroup.disabled = state.busy || state.switching || enabled === undefined;
+  autoGroup.setAttribute("aria-checked", String(enabled === true));
+  autoGroup.setAttribute("aria-busy", String(state.switching));
+  byId("autoGroupState").textContent = state.switching ? (enabled ? "Restoring…" : "Grouping…") :
+    enabled === undefined ? "Unavailable" : enabled ? "ON" : "OFF";
+  byId("autoGroupHint").textContent = enabled ? "New tabs stay ungrouped" : "Group related tabs across all windows";
+  const note = byId("autoGroupNote");
+  note.textContent = notices[state.autoGroup?.notice] ?? "";
+  note.hidden = !note.textContent;
+}
+
+let statusRequest = 0;
+async function syncSwitch() {
+  const request = ++statusRequest;
+  try {
+    const result = await api.runtime.sendMessage({ type: "AUTOGROUP_STATUS" });
+    if (request !== statusRequest) return;
+    if (typeof result?.enabled !== "boolean") throw new Error();
+    state.autoGroup = result;
+  } catch {
+    if (request !== statusRequest) return;
+    state.autoGroup = null;
+    showError("Couldn’t check AutoGroup. Refresh to try again.");
+  }
+  state.switching = false;
+  renderSwitch();
+}
+
+autoGroup.onclick = () => act(async () => {
+  if (!state.autoGroup || state.switching) return;
+  state.switching = true;
+  renderSwitch();
+  try {
+    const result = await api.runtime.sendMessage({ type: "AUTOGROUP_TOGGLE", enabled: !state.autoGroup.enabled });
+    if (!result || result.status === "error") throw new Error();
+  } catch {
+    showError("AutoGroup was interrupted. Check the current state before trying again.");
+  } finally {
+    await syncSwitch();
+  }
+});
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -132,7 +185,7 @@ function renderRow(tab) {
   const host = element("span", "tab-domain", site);
   host.title = site;
   meta.append(host);
-  if (state.ownedGroups[tab.groupId]) {
+  if (!state.switching && state.confirmed.has(tab.groupId)) {
     const remove = element("button", "ungroup", "Ungroup");
     remove.setAttribute("aria-label", "Ungroup " + name);
     remove.onclick = () => act(() => ungroupTab(api, store, tab.id, tab.groupId));
@@ -198,49 +251,32 @@ function renderGroup({ group, tabs }, multipleWindows) {
   return card;
 }
 
-const sectionNames = {
-  manual: "Manually created groups",
-  categorised: "TabGuardian categorised groups",
-  ungrouped: "Ungrouped tabs",
-};
-
 function windowLabel(id) {
   return "Window " + (state.windows.indexOf(id) + 1);
 }
 
-function renderSection(key, children) {
+function renderSection({ key, title, items, empty }) {
   const section = element("section", "workspace-section");
   section.dataset.section = key;
-  const heading = element("h2", "section-heading", sectionNames[key]);
+  const heading = element("h2", "section-heading", title);
   heading.id = key + "Heading";
   section.setAttribute("aria-labelledby", heading.id);
   section.append(heading);
-  if (children.length) {
-    section.append(...children);
-  } else {
-    const messages = {
-      manual: "No manually created groups.",
-      categorised: "No TabGuardian groups.",
-      ungrouped: "All tabs are grouped.",
-    };
-    section.append(element("p", "empty-state", messages[key]));
-  }
+  if (!items.length) section.append(element("p", "empty-state", empty));
+  else if (key === "ungrouped") section.append(...items.map(renderRow));
+  else section.append(...items.map((item) => renderGroup(item, state.windows.length > 1)));
   return section;
 }
 
 function render() {
-  const { tabs, groups, ownedGroups, filter } = state;
+  const { tabs, groups, filter } = state;
   state.windows = [...new Set(tabs.map((tab) => tab.windowId))];
   const views = { all: tabs, heavy: filterTabs(tabs, "heavy"), suspended: filterTabs(tabs, "suspended") };
   const list = byId("tabList");
+  const { sections, confirmed } = popupWorkspace(state);
+  state.confirmed = confirmed;
   if (filter === "all") {
-    const { manual, categorised, ungrouped } = partitionTabs(tabs, groups, ownedGroups);
-    const cards = (items) => items.map((item) => renderGroup(item, state.windows.length > 1));
-    list.replaceChildren(
-      renderSection("manual", cards(manual)),
-      renderSection("categorised", cards(categorised)),
-      renderSection("ungrouped", ungrouped.map(renderRow)),
-    );
+    list.replaceChildren(...sections.map(renderSection));
   } else {
     list.replaceChildren(...views[filter].map(renderRow));
     if (!views[filter].length) {
@@ -307,6 +343,7 @@ async function loadAndRender() {
 async function act(operation) {
   if (state.busy) return;
   state.busy = true;
+  renderSwitch();
   clearTimeout(refreshTimer);
   bulk.disabled = true;
   showError("");
@@ -316,6 +353,7 @@ async function act(operation) {
     showError(error.message || "Action failed. Try refreshing.");
   } finally {
     state.busy = false;
+    renderSwitch();
     await loadAndRender();
   }
 }
@@ -330,6 +368,15 @@ function wireLiveUpdates() {
     if (change.state || change.paused) refreshSoon();
   });
   api.storage.onChanged?.addListener((changes, area) => {
+    const receipt = area === "session" && changes.autoGroupJournal;
+    const before = receipt?.oldValue?.toggle;
+    const after = receipt?.newValue?.toggle;
+    if ((area === "local" && changes.autoGroupEnabled) || before?.pending !== after?.pending) {
+      if (state.switching && state.busy) return;
+      state.switching = true;
+      renderSwitch();
+      syncSwitch().then(refreshSoon);
+    }
     if (area === "local" && (changes.ownedGroups || changes.tabCharacters)) refreshSoon();
   });
   api.tabs.onUpdated.addListener((id, change) => {
@@ -354,6 +401,7 @@ byId("refreshBtn").onclick = async (event) => {
   button.classList.add("is-spinning");
   showError("");
   state.heaps.clear();
+  await syncSwitch();
   await loadAndRender();
   button.classList.remove("is-spinning");
 };
@@ -419,4 +467,5 @@ try {
   showError(error.message);
 }
 wireLiveUpdates();
+await syncSwitch();
 await loadAndRender();

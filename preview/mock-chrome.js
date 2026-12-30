@@ -1,4 +1,7 @@
 import { groups, tabs, heapMiB, settings, downloads } from "./mock-data.js";
+import { registerAutoGroup } from "../core/autogroup/engine.js";
+import { observeGroups } from "../core/groups.js";
+import { createStorage } from "../core/storage.js";
 
 function event() {
   const listeners = new Set();
@@ -8,13 +11,20 @@ function event() {
   };
 }
 
-function area(values) {
+function area(values, name, changed) {
   return {
     async get(keys) {
       const list = Array.isArray(keys) ? keys : [keys];
       return structuredClone(Object.fromEntries(list.map((key) => [key, values[key]])));
     },
-    async set(changes) { Object.assign(values, structuredClone(changes)); },
+    async set(changes) {
+      const diff = {};
+      for (const [key, value] of Object.entries(changes)) {
+        diff[key] = { oldValue: values[key], newValue: structuredClone(value) };
+      }
+      Object.assign(values, structuredClone(changes));
+      changed.emit(diff, name);
+    },
     async remove(keys) { for (const key of keys) delete values[key]; },
   };
 }
@@ -35,6 +45,7 @@ function collection(items) {
 }
 
 export function createMockChrome(fixtures = {}) {
+  const changed = event();
   const sampleTabs = structuredClone(fixtures.tabs ?? tabs);
   const sampleDownloads = structuredClone(downloads);
   const sampleGroups = structuredClone(fixtures.groups ?? groups);
@@ -109,7 +120,8 @@ export function createMockChrome(fixtures = {}) {
         return { ...target };
       },
     },
-    storage: { local: area(structuredClone(fixtures.settings ?? settings)), session: area({ initialized: true }) },
+    storage: { local: area(structuredClone(fixtures.settings ?? settings), "local", changed),
+      session: area({ initialized: true }, "session", changed), onChanged: changed },
     scripting: {
       async executeScript({ target }) {
         const value = heapMiB[target.tabId];
@@ -117,4 +129,29 @@ export function createMockChrome(fixtures = {}) {
       },
     },
   };
+}
+
+// Wire the same packaged command handler to an isolated in-memory runtime.
+export function createPreviewChrome(fixtures = {}) {
+  const api = createMockChrome({
+    tabs: [...tabs,
+      { id: 118, windowId: 1, groupId: -1, title: "Redis documentation", url: "https://redis.io/docs/" },
+      { id: 119, windowId: 1, groupId: -1, title: "Redis caching tutorial", url: "https://youtube.com/watch?v=redis" }],
+    ...fixtures,
+  });
+  const store = createStorage(api);
+  let listener;
+  api.runtime = {
+    id: "preview", getURL: (path) => "mock://" + path,
+    onMessage: { addListener(handler) { listener = handler; } },
+    sendMessage(message) {
+      const sender = { id: api.runtime.id, url: api.runtime.getURL("popup/popup.html") };
+      return new Promise((resolve) => {
+        if (!listener(message, sender, resolve)) resolve(undefined);
+      });
+    },
+  };
+  observeGroups(api, store);
+  registerAutoGroup(api, store);
+  return api;
 }
