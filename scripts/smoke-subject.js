@@ -12,12 +12,16 @@ import { setTimeout as wait } from "node:timers/promises";
 const binary = process.env.CHROME_BIN;
 assert(binary, "Set CHROME_BIN to Chrome for Testing");
 const profile = await mkdtemp(resolve(tmpdir(), "tg-subject-"));
-const extension = resolve("dist/production");
+const dev = process.argv.includes("--dev");
+const extension = resolve(dev ? "dist/development" : "dist/production");
 const pages = [
   ["Manual", "Desk"], ["Redis tutorial", "Redis tutorial"], ["Redis documentation", "Redis documentation"],
   ["Quick start", "Orvellan spectrometer calibration"], ["First lesson", "Calibrating the Orvellan spectrometer"],
   ["Project Lantana: Docker setup", "Docker deployment"], ["Project Juniper: Docker setup", "Docker deployment"],
   ["Project Lantana: API configuration", "Configure service routes"],
+  ...["Linear regression explanation", "Least squares regression example", "Kubernetes documentation",
+    "Deploying with Kubernetes", "Redis documentation", "Cache invalidation strategies",
+    "Neural network explanation", "Backpropagation tutorial"].map(title => [title, title]),
 ];
 const server = createServer((req, res) => {
   const page = pages[Number(req.url.split("/").at(-1))];
@@ -141,6 +145,69 @@ async function check(restart) {
     assert.deepEqual(await groups(), []);
     for (const [id] of temporary) await run('chrome.windows.remove('+id+')');
     console.log("Window groups, singleton, repeat and undo passed");
+    // No CPU substitute or mock vectors. Observe response sizes only on
+    // the actual private channel, and verify Chrome's native group titles.
+    await observe(`globalThis.discoveryBatches = [];
+      chrome.runtime.onConnect.addListener(port => {
+        if (port.name === "local-embeddings") port.onMessage.addListener(vectors =>
+          {
+            discoveryBatches.push(vectors.map(v => v.length));
+            if (vectors.length === 2) globalThis.lastCosine = vectors[0].reduce((s,v,i) => s+v*vectors[1][i],0) /
+              (Math.hypot(...vectors[0])*Math.hypot(...vectors[1]));
+          });
+      })`);
+    for (const [i,title] of ["Regression","Kubernetes","Caching","Neural network"].entries()) {
+      const pair = await run(`Promise.all([0,1].map(j=>chrome.tabs.create({
+        url:"${base}"+(${8+2*i}+j),active:false}).then(t=>t.id)))`);
+      await poll(() => run('chrome.tabs.query({}).then(t=>t.every(x=>x.status==="complete"))'));
+      for (const warm of [false,true]) {
+        await observe("discoveryBatches.length = 0");
+        const start = performance.now();
+        const decision = await switchMode(true);
+        const elapsed = Math.round(performance.now()-start);
+        const batches = await observe("discoveryBatches");
+        if (!warm) console.log("Cosine",await observe("lastCosine"));
+        console.log("Native discovery", title, { warm, elapsed, batches, groups: await groups() });
+        assert.deepEqual(await groups(), [title]);
+        assert.deepEqual(decision.created.map(g=>g.tabIds), [pair]);
+        assert.deepEqual(batches, warm ? [] : [[384,384]]);
+        const snapshot = await observe("globalThis.autoGroupDiagnostics ?? null");
+        if (dev) {
+          assert.equal(snapshot.hits,warm ? 2 : 0);
+          assert.equal(snapshot.calls,warm ? 0 : 1);
+          assert.equal(snapshot.native.created,1);
+          assert.equal(snapshot.accepted,1);
+          assert(!JSON.stringify(snapshot).includes(title));
+        } else assert.equal(snapshot,null);
+        await switchMode(false);
+        assert.deepEqual(await groups(), []);
+      }
+      await run("chrome.tabs.remove("+JSON.stringify(pair)+")");
+    }
+    const load = await run(`(async()=>{
+      const {createClient}=await import("/semantic/client.js");
+      const {createProvider}=await import("/core/autogroup/semantic/provider.js");
+      const {planWithEvidence}=await import("/core/autogroup/semantic/planning.js");
+      const client=createClient();
+      const provider=createProvider(async texts=>(await client.embed(texts)).vectors);
+      const tabs=Array.from({length:100},(_,i)=>({id:i+1,title:"Notes on experimental samples "+i,
+        windowId:1,groupId:-1,url:"https://example.test/"+i}));
+      const timings=[];
+      try {
+        for(let i=0;i<2;i++){
+          const t=performance.now();
+          const result=await planWithEvidence({tabs},provider);
+          const win=result.evidence.get("1/false");
+          timings.push({...win.stats,neighbours:win.retrieved.size,ms:Math.round(performance.now()-t)});
+        }
+        return timings;
+      } finally {client.close()}
+    })()`);
+    console.log("100 synthetic metadata tabs in packaged Chrome", JSON.stringify(load));
+    assert.equal(load[0].inputs,48);
+    assert.equal(load[0].calls,6);
+    assert.equal(load[1].hits,48);
+    assert.equal(load[1].calls,0);
     const ids = await run(`(async()=>{ const ids=[];
       for(let i=0;i<7;i++) ids.push((await chrome.tabs.create({url:"${base}"+i,active:false})).id);
       const groupId=await chrome.tabs.group({tabIds:[ids[0]]});

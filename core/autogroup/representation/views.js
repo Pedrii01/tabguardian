@@ -55,6 +55,7 @@ export function represent(tab, snapshot) {
   const description = clean(page?.description ?? "");
   const intro = clean(page?.introduction ?? "");
   const roles = purposes(ctx, page?.type, [title, heading, sections, ctx.pathText].join(" "));
+  const boilerplate = /\b(cookie (policy|preferences)|accept all|all rights reserved|subscribe to|skip to content|welcome to (our|the) (site|website)|sign in to)\b/;
   const generic = /^(home|overview|introduction|documentation|docs|guide|index|dashboard|welcome|getting started)$/;
   const specific = s => generic.test(s) ? "" : s;
   // Keep scoped identities separate from prose. No repository owner, raw
@@ -66,8 +67,13 @@ export function represent(tab, snapshot) {
     get metadata() { return page ? join(title, heading, sections, description) : this.baseline; },
     get content() { return intro ? join(clean(this.metadata, 136), intro) : this.metadata; },
     get subject() {
+      const summary = boilerplate.test(description) ? "" : clean(description, 38);
+      const lead = boilerplate.test(intro) ? "" : clean(intro, 90);
+      if ((!specific(heading) || heading === title) && !sections && !summary && !lead) {
+        return this.baseline || title;
+      }
       return join(specific(clean(heading, 62)), specific(clean(title, 48)),
-        specific(clean(sections, 36)), clean(description, 38), intro) || this.baseline;
+        specific(clean(sections, 36)), summary, lead) || this.baseline;
     },
     get purpose() { return roles.join(" "); },
     get task() {

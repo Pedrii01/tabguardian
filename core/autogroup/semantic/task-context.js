@@ -48,7 +48,14 @@ export function ordinaryTopicPair(a, b) {
 // documentation section on the weaker page before requesting any vectors.
 export function verifyReference(a, b) {
   if (!ordinaryTopicPair(a, b) || a.separate || b.separate) return false;
-  if (a.workflow !== "reference" || b.workflow !== "reference") return false;
+  const reference = a.workflow === "reference" && b.workflow === "reference";
+  const applied = p => {
+    const name = p.match.title.toLowerCase();
+    return p.match.evidence.includes("title-entity") && p.ctx.titleText.endsWith(name) &&
+      /^(deploying|implementing|configuring|building|developing|working|troubleshooting|debugging) (with |using |in )?$/
+        .test(p.ctx.titleText.slice(0, -name.length));
+  };
+  if (!reference && !(applied(a) || applied(b))) return false;
   if (referenceConflict(a.ctx) || referenceConflict(b.ctx)) return false;
   const member = (page) => ({ context: page.ctx, match: page.match });
   if (lexicalSimilarity.score(member(a), member(b)) >= thresholds.topicRelationship) return false;
@@ -62,7 +69,9 @@ export function verifyReference(a, b) {
     return /\b(docs|documentation|manual|reference)\b/.test(ctx.pathText) &&
       ["docs", "documentation", "reference"].some((label) => ctx.titleSuffix === name + " " + label);
   };
-  return anchor(a) && section(b) || anchor(b) && section(a);
+  const supports = (x, y) => anchor(x) && (reference && section(y) ||
+    x.workflow === "reference" && applied(y));
+  return supports(a, b) || supports(b,a);
 }
 
 // Only compare members of small inverted lists within one window/profile.

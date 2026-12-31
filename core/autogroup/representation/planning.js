@@ -2,6 +2,8 @@ import { extractContext, termWeight, usefulTerm, words } from "../context.js";
 import { contradiction, separateWorkflow } from "../constraints.js";
 import { restriction } from "../extraction/privacy.js";
 import { readPage, sameDocument } from "../extraction/page-context.js";
+import { verifySubject } from "../semantic/verification.js";
+import { neighbours } from "../semantic/discovery.js";
 import { embeddingLimit } from "../semantic/configuration.js";
 import { planAutoGroup } from "../planner.js";
 import { cuts, evidenceFromEdges, relationship } from "../semantic/task-clustering.js";
@@ -107,8 +109,12 @@ async function discover(entries, provider, signal) {
   }
   const subjects = pool.size && await provider.prepare(entries.filter(e => pool.has(e.tab.id)), ["subject"], signal);
   if (pool.size && !subjects) throw Error("Subject inference unavailable.");
+  const scores = new Map(viable.map(({a,b,key}) => [key, subjects.similarity(a.id, b.id, "subject")]));
+  const found = neighbours(rows.filter(r => pool.has(r.id)).map(r => r.page),
+    (a,b) => scores.get(pairKey(a,b)), cuts.subject);
+  const stats = { ...subjects?.stats };
   for (const { a, b, key, project, identity, anchor, checkFocus } of viable) {
-    const score = subjects.similarity(a.id, b.id, "subject");
+    const score = scores.get(key);
     const common = a.terms.filter(t => b.terms.includes(t)).sort();
     const samePurpose = a.roles.some(r => b.roles.includes(r));
     let edge = relationship(a.page, b.page, score);
@@ -145,21 +151,23 @@ async function discover(entries, provider, signal) {
     } else if (checkFocus && !pairs.has(key)) {
       continue;
     } else if (!pairs.has(key)) {
-      // New subjects must have independent heading evidence. Do not
-      // reinterpret incidental mentions or bypass known-topic focus checks.
-      const supported = common.length >= 2 ||
-        (common.length === 1 && [...a.prose].some(t => b.prose.has(t) && !common.includes(t)));
-      if (!Number.isFinite(score) || score > 1 || score < cuts.subject ||
-          !supported || (!samePurpose && !a.roles.length && !b.roles.length)) continue;
-      const contextId = await subjectId(common.join(" "));
-      edge = { reason: "shared-heading", quality: "probable", contextId, title: "Related pages" };
+      const hit = found.get(key);
+      if (!hit) continue;
+      edge = verifySubject({ ...hit, a: a.page, b: b.page }, a, b);
+      if (edge.contextId) {
+        edge.contextId = await subjectId(edge.contextId);
+        edge.title = "Related pages";
+      }
     }
     pairs.set(key, [a.page, b.page]);
-    edges.set(key, { ...edge, identity, samePurpose });
+    edges.set(key, { ...edge, cosine: score, identity, samePurpose });
   }
   if (tasks.size) {
     const result = await provider.prepare(entries.filter(e => tasks.has(e.tab.id)), ["task"], signal);
     if (!result) throw Error("Task inference unavailable.");
+    for (const name of ["calls", "hits", "inputs", "unique"]) {
+      stats[name] = (stats[name] ?? 0) + (result.stats?.[name] ?? 0);
+    }
     for (const key of pending) {
       const [a, b] = pairs.get(key);
       const score = result.similarity(a.ctx.id, b.ctx.id, "task");
@@ -171,7 +179,7 @@ async function discover(entries, provider, signal) {
       }
     }
   }
-  const evidence = evidenceFromEdges(pairs, edges);
+  const evidence = evidenceFromEdges(pairs, edges, stats, found);
   // Explicit projects never fall through to generic topic/intent grouping.
   for (const row of rows) if (row.project || row.namedProject) evidence.isolated.add(row.id);
   for (const [key, edge] of edges) {
@@ -228,10 +236,10 @@ export async function planSubjectFirst(input, provider, read, signal, sites = []
     }));
     return checks.every(Boolean) && await enabled() && !signal?.aborted;
   }
-  return { plan: planAutoGroup(input, { evidence, exclusions, guard }) };
+  return { plan: planAutoGroup(input, { evidence, exclusions, guard }), evidence };
 }
 
 export async function browserSubjectPlan(api, store, input, provider, signal) {
   return planSubjectFirst(input, provider, (tab, signal) => readPage(api, store, tab, { signal }),
-    signal, await store.getExtractionExclusions(), store.getSubjectFirst);
+    signal, input.sites ?? await store.getExtractionExclusions(), store.getSubjectFirst);
 }

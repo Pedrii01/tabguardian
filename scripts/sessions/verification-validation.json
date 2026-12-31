@@ -1,0 +1,852 @@
+[
+  {
+    "name": "Astronomy",
+    "rows": [
+      {
+        "title": "Stellar parallax",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Stellar distances by parallax",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Measuring distances to nearby stars",
+        "url": "https://magazine.test/1",
+        "heading": "Stellar distances by parallax",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Redshift",
+        "url": "https://college.test/2",
+        "heading": "Redshift",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Cosmological redshift",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Cosmological redshift",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "How redshift is measured",
+        "url": "https://magazine.test/4",
+        "heading": "Redshift and How redshift is measured",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Solar flares",
+        "url": "https://college.test/5",
+        "heading": "Solar flares",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Signal flares",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Signal flares",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Redshift migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Redshift migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Redshift migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Redshift migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Geometry",
+    "rows": [
+      {
+        "title": "Circumcircle",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Constructing a circumcircle",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Circle through three points",
+        "url": "https://magazine.test/1",
+        "heading": "Constructing a circumcircle",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Tessellations",
+        "url": "https://college.test/2",
+        "heading": "Tessellations",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Regular tessellation",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Regular tessellation",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Tessellation patterns",
+        "url": "https://magazine.test/4",
+        "heading": "Tessellations and Tessellation patterns",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Right triangle",
+        "url": "https://college.test/5",
+        "heading": "Right triangle",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Triangle inequality",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Triangle inequality",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Tessellations migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Tessellations migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Tessellations migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Tessellations migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Languages",
+    "rows": [
+      {
+        "title": "Tail call optimisation",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Tail calls and stack frames",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Eliminating recursive stack frames",
+        "url": "https://magazine.test/1",
+        "heading": "Tail calls and stack frames",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Pattern matching",
+        "url": "https://college.test/2",
+        "heading": "Pattern matching",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Pattern matching syntax",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Pattern matching syntax",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Exhaustive pattern matching",
+        "url": "https://magazine.test/4",
+        "heading": "Pattern matching and Exhaustive pattern matching",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Symbol tables",
+        "url": "https://college.test/5",
+        "heading": "Symbol tables",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Periodic tables",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Periodic tables",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Pattern matching migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Pattern matching migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Pattern matching migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Pattern matching migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Storage",
+    "rows": [
+      {
+        "title": "Write ahead logging",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Write ahead log recovery",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Journal before committing changes",
+        "url": "https://magazine.test/1",
+        "heading": "Write ahead log recovery",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Bloom filters",
+        "url": "https://college.test/2",
+        "heading": "Bloom filters",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Bloom filter sizing",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Bloom filter sizing",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "False positives in Bloom filters",
+        "url": "https://magazine.test/4",
+        "heading": "Bloom filters and False positives in Bloom filters",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Join ordering",
+        "url": "https://college.test/5",
+        "heading": "Join ordering",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Ordering groceries",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Ordering groceries",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Bloom filters migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Bloom filters migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Bloom filters migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Bloom filters migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Hardware",
+    "rows": [
+      {
+        "title": "Branch prediction",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Branch predictor accuracy",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Guessing the next instruction",
+        "url": "https://magazine.test/1",
+        "heading": "Branch predictor accuracy",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Cache coherence",
+        "url": "https://college.test/2",
+        "heading": "Cache coherence",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Cache coherence protocols",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Cache coherence protocols",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Maintaining coherent caches",
+        "url": "https://magazine.test/4",
+        "heading": "Cache coherence and Maintaining coherent caches",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Logic gates",
+        "url": "https://college.test/5",
+        "heading": "Logic gates",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Boarding gates",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Boarding gates",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Cache coherence migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Cache coherence migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Cache coherence migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Cache coherence migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Telecom",
+    "rows": [
+      {
+        "title": "Frequency modulation",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Frequency modulation basics",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Varying the carrier frequency",
+        "url": "https://magazine.test/1",
+        "heading": "Frequency modulation basics",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Antenna gain",
+        "url": "https://college.test/2",
+        "heading": "Antenna gain",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Measuring antenna gain",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Measuring antenna gain",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Directional antenna gain",
+        "url": "https://magazine.test/4",
+        "heading": "Antenna gain and Directional antenna gain",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Radio waves",
+        "url": "https://college.test/5",
+        "heading": "Radio waves",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Ocean waves",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Ocean waves",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Antenna gain migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Antenna gain migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Antenna gain migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Antenna gain migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Accounting",
+    "rows": [
+      {
+        "title": "Straight line depreciation",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Straight line method of depreciation",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Allocating asset cost evenly",
+        "url": "https://magazine.test/1",
+        "heading": "Straight line method of depreciation",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Trial balance",
+        "url": "https://college.test/2",
+        "heading": "Trial balance",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Preparing a trial balance",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Preparing a trial balance",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Trial balance errors",
+        "url": "https://magazine.test/4",
+        "heading": "Trial balance and Trial balance errors",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Balance sheets",
+        "url": "https://college.test/5",
+        "heading": "Balance sheets",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Sheet music",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Sheet music",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Trial balance migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Trial balance migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Trial balance migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Trial balance migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Trade",
+    "rows": [
+      {
+        "title": "Opportunity cost",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Opportunity cost of a choice",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Value of the next best alternative",
+        "url": "https://magazine.test/1",
+        "heading": "Opportunity cost of a choice",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Tariffs",
+        "url": "https://college.test/2",
+        "heading": "Tariffs",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Import tariffs",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Import tariffs",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Who pays a tariff",
+        "url": "https://magazine.test/4",
+        "heading": "Tariffs and Who pays a tariff",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Exchange rates",
+        "url": "https://college.test/5",
+        "heading": "Exchange rates",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Reaction rates",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Reaction rates",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Tariffs migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Tariffs migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Tariffs migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Tariffs migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Archaeology",
+    "rows": [
+      {
+        "title": "Radiocarbon dating",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Carbon isotope dating",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Estimating age from carbon isotopes",
+        "url": "https://magazine.test/1",
+        "heading": "Carbon isotope dating",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Bronze Age",
+        "url": "https://college.test/2",
+        "heading": "Bronze Age",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Early Bronze Age",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Early Bronze Age",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Bronze Age settlements",
+        "url": "https://magazine.test/4",
+        "heading": "Bronze Age and Bronze Age settlements",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Excavation sites",
+        "url": "https://college.test/5",
+        "heading": "Excavation sites",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Building sites",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Building sites",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Bronze Age migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Bronze Age migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Bronze Age migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Bronze Age migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Botany",
+    "rows": [
+      {
+        "title": "Phototropism",
+        "url": "https://encyclopedia.test/0",
+        "heading": "Phototropism in plants",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Why seedlings bend toward light",
+        "url": "https://magazine.test/1",
+        "heading": "Phototropism in plants",
+        "kind": "alias",
+        "type": "article",
+        "task": "alias"
+      },
+      {
+        "title": "Stomata",
+        "url": "https://college.test/2",
+        "heading": "Stomata",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Stomatal opening",
+        "url": "https://encyclopedia.test/3",
+        "heading": "Stomatal opening",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Gas exchange through stomata",
+        "url": "https://magazine.test/4",
+        "heading": "Stomata and Gas exchange through stomata",
+        "kind": "triple",
+        "type": "article",
+        "task": "triple"
+      },
+      {
+        "title": "Plant cells",
+        "url": "https://college.test/5",
+        "heading": "Plant cells",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Solar cells",
+        "url": "https://encyclopedia.test/6",
+        "heading": "Solar cells",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Stomata migration",
+        "url": "https://github.com/team7/ledger",
+        "heading": "Stomata migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Stomata migration",
+        "url": "https://github.com/team8/ledger",
+        "heading": "Stomata migration",
+        "kind": "project",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Piano chords",
+        "url": "https://encyclopedia.test/9",
+        "heading": "Piano chords",
+        "kind": "distractor",
+        "type": "article",
+        "task": null
+      }
+    ]
+  }
+]

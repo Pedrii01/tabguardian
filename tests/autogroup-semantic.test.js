@@ -159,7 +159,8 @@ test("semantic bridges cannot bypass all-pairs checks or claim two subjects", as
   const provider = createProvider(async () => [vector(), vector(1, 1), vector(0, 1)]);
   const { plan } = await planWithEvidence({ tabs }, provider);
   assert.deepEqual(plan.groups.map((group) => group.tabIds), [[1, 2]]);
-  const bridge = [tab(1, "JWT tokens"), tab(2, "Authentication and caching"), tab(3, "Cache performance")];
+  // Authentication is privacy-filtered before retrieval. Use two eligible families.
+  const bridge = [tab(1, "Photography"), tab(2, "Photography and caching"), tab(3, "Cache performance")];
   const result = await planWithEvidence({ tabs: bridge }, createProvider(same));
   assert.equal(result.plan.groups.length, 0);
   assert(result.plan.skipped.some((s) => s.tabId === 2 && s.reason === "ambiguous"));

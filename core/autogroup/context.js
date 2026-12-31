@@ -53,6 +53,10 @@ export const domain = (host, name) => host === name || host.endsWith("." + name)
 // would turn "Project North-Star" into a spurious project called North.
 function projectName(title, segments, compared) {
   if (compared) return;
+  // A trailing explicit label can also be a short project code.
+  const label = /\bin Project ([A-Z][A-Za-z0-9]{0,30})[.!?]?$/.exec(title.trim());
+  if (label && implementationRole.test(title.toLowerCase()) && !vocabulary.has(label[1].toLowerCase()) &&
+      !entities.some(([, pattern]) => pattern.test(label[1].toLowerCase()))) return label[1].toLowerCase();
   const match = /^project\s+([a-z][a-z0-9]{3,30})(\s+[-–—]\s+|\s*:\s*|\s+)(.+)$/i.exec(title.trim());
   if (!match) return;
   const [, rawName, separator, description] = match;

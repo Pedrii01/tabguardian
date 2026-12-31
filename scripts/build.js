@@ -37,6 +37,7 @@ for (const name of ["transformers", "tokenizers", "jinja"]) {
 }
 await cp("scripts/NOTICE.txt", join(runtime, "NOTICE.txt"));
 if (dev) {
+  await cp("scripts/discovery-diagnostics.js", join(output, "core/autogroup/semantic/diagnostics.js"));
   for (const file of ["diagnostics.html", "diagnostics.js"]) await cp("scripts/" + file, join(runtime, file));
 }
 console.log("Built", output);

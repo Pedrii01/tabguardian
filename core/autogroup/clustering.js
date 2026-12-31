@@ -14,18 +14,27 @@ function compatibleMembers(members, similarity, threshold) {
     return scores[hi][lo] ??= (projectConflict(a.context, b.context) || differentWork(a.context, b.context))
       ? -Infinity : similarity.score(a, b);
   }
-  let best = [];
+  let best = [], strength = -Infinity;
   for (let i = 0; i < members.length && !members[i].context.compared; i++) {
     const accepted = [i];
+    let minimum = 1;
     for (let j = 0; j < members.length; j++) {
       if (j === i) continue;
+      let weakest = 1;
       if (accepted.every((k) => {
         const s = score(k, j);
+        weakest = Math.min(weakest, s);
         return Number.isFinite(s) && s >= threshold && s <= 1;
-      })) accepted.push(j);
+      })) {
+        minimum = Math.min(minimum, weakest);
+        accepted.push(j);
+      }
     }
-    // Keep the first equally large result, including its deterministic tie break.
-    if (accepted.length > best.length) best = accepted;
+    // Prefer the strongest weakest link among equally large cliques.
+    if (accepted.length > best.length || accepted.length === best.length && minimum > strength) {
+      best = accepted;
+      strength = minimum;
+    }
     if (best.length === members.length) break;
   }
   if (best.length < 2) return [];

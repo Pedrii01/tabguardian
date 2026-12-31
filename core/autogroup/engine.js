@@ -1,3 +1,4 @@
+import { diagnostics } from "./semantic/diagnostics.js";
 import { withGroupLock } from "../groups.js";
 import { planAutoGroup } from "./planner.js";
 import { executePlan, normalTabs } from "./executor.js";
@@ -17,20 +18,42 @@ export function createAutoGroup(api, store) {
     const warnings = [...(journal.warnings ?? []), ...(journal.active?.entries ?? [])];
     if (journal.active?.pending) warnings.push(journal.active.pending);
     const input = { tabs, groups, warnings, ...metadata };
+    if (current) {
+      diagnostics?.start();
+      input.sites = await store.getExtractionExclusions();
+      diagnostics?.eligible(input);
+      if (!enhanced) diagnostics?.failure("model-unavailable");
+    }
     if (current && await store.getSubjectFirst()) {
       const result = await enhanced?.(input, true);
       if (!result || !await store.getSubjectFirst()) throw new Error("Page analysis unavailable.");
+      diagnostics?.planned(result);
       return result.plan;
     }
     if (current && enhanced) {
       try {
         const result = await enhanced(input);
-        if (result) return result.plan;
+        if (result) {
+          diagnostics?.planned(result);
+          return result.plan;
+        }
       } catch {
         // Inference and activity availability are optional. Do not log tab data.
       }
     }
-    return planAutoGroup(input);
+    const lexical = planAutoGroup(input);
+    if (current) diagnostics?.planned({ plan: lexical, fallback: true });
+    return lexical;
+  }
+
+  async function observe(operation) {
+    let result;
+    try {
+      result = await operation;
+      return result;
+    } finally {
+      diagnostics?.executed(result);
+    }
   }
 
   function command(action, enabled) {
@@ -44,7 +67,10 @@ export function createAutoGroup(api, store) {
         interrupted: Boolean(journal.unconfirmed || journal.last?.interrupted || journal.last?.undoing),
         ...(journal.warnings?.length ? { warnings: journal.warnings } : {}),
       };
-      if (action === "toggle") return setEnabled(api, store, journal, state, enabled, plan);
+      if (action === "toggle") {
+        const operation = setEnabled(api, store, journal, state, enabled, plan);
+        return enabled && !state.enabled ? observe(operation) : operation;
+      }
       // Legacy commands cannot replace the active switch's undo receipt.
       if (state.enabled) {
         if (action === "undo") return setEnabled(api, store, journal, state, false, plan);
@@ -52,7 +78,7 @@ export function createAutoGroup(api, store) {
       }
       if (action === "undo") return undoLast(api, store, journal);
       if (journal.last?.undoing) throw new Error("Finish interrupted undo first.");
-      return executePlan(api, store, await plan(journal), journal);
+      return observe(executePlan(api, store, await plan(journal), journal));
     });
   }
   async function toggle(enabled) {

@@ -1,4 +1,5 @@
 import { contradiction, taskConstraints } from "../constraints.js";
+import { coherentSubjects, verifySubject } from "./verification.js";
 import { thresholds } from "../similarity.js";
 import { ordinaryTopicPair, pairKey, verifyReference } from "./task-context.js";
 
@@ -35,18 +36,29 @@ export function relationship(a, b, cosine, limits = cuts) {
 // Preserve multiple hypotheses until all candidate edges are scored.
 // A competing subject makes a page ambiguous. Project evidence takes
 // precedence over a general subject only when explicit on both pages.
-export function taskEvidence(pairs, vectors, limits = cuts) {
+export function taskEvidence(pairs, vectors, limits = cuts, found = new Map()) {
   const edges = new Map();
   for (const [key, [a, b]] of pairs) {
-    const score = contradiction(a, b) ? undefined : vectors.score(a.ctx.id, b.ctx.id);
+    const score = contradiction(a, b) ? undefined :
+      found.get(key)?.cosine ?? vectors.score(a.ctx.id, b.ctx.id);
     const result = relationship(a, b, score, limits);
     edges.set(key, result);
   }
-  return evidenceFromEdges(pairs, edges, vectors.stats);
+  for (const [key, hit] of found) {
+    if (edges.has(key)) continue;
+    const { a, b, cosine } = hit;
+    // Large rule buckets are still eligible through bounded neighbours.
+    const rule = relationship(a, b, cosine, limits);
+    const edge = rule.reason === "no-unique-subject" ? verifySubject(hit) : rule;
+    pairs.set(key, [a, b]);
+    edges.set(key, edge);
+  }
+  return evidenceFromEdges(pairs, edges, vectors.stats, found);
 }
 
-export function evidenceFromEdges(pairs, edges, stats) {
+export function evidenceFromEdges(pairs, edges, stats, found = new Map()) {
   const choices = new Map();
+  const preferred = coherentSubjects(pairs, edges);
   const { blocked, isolated } = taskConstraints(pairs);
   for (const [key, [a, b]] of pairs) {
     const result = edges.get(key);
@@ -56,20 +68,29 @@ export function evidenceFromEdges(pairs, edges, stats) {
     for (const page of [a, b]) {
       if (!result.contextId) continue;
       if (!choices.has(page.ctx.id)) choices.set(page.ctx.id, new Map());
-      choices.get(page.ctx.id).set(result.contextId, result);
+      const options = choices.get(page.ctx.id);
+      const previous = options.get(result.contextId);
+      if (!previous || result.cosine > previous.cosine) options.set(result.contextId, result);
     }
   }
   function detect(ctx) {
     const options = [...(choices.get(ctx.id)?.values() ?? [])];
     const strong = options.filter((item) => item.quality === "strong");
-    return (strong.length || isolated.has(ctx.id) ? strong : options).map(({ contextId, title, reason }) => ({
+    const ranked = (strong.length || isolated.has(ctx.id) ? strong : options)
+      .sort((a, b) => b.cosine - a.cosine);
+    // Preserve ambiguity on near ties and never displace project priority.
+    if (ranked.length > 1 && ranked[0].cosine - ranked[1].cosine >= thresholds.lead) ranked.length = 1;
+    return ranked.map(({ contextId, title, reason }) => ({
       type: "topic", contextId, title, confidence: thresholds.topic,
       evidence: [reason, "local-embedding"],
     }));
   }
   const similarity = { score(a, b) {
     const edge = edges.get(pairKey(a.context.id, b.context.id));
-    return edge?.contextId === a.match.contextId ? thresholds.topicRelationship : 0;
+    if (edge?.contextId !== a.match.contextId) return 0;
+    // Map admitted cosine into the valid rule-strength band. A missing
+    // edge always fails complete-link, regardless of the other scores.
+    return thresholds.topicRelationship + (1 - thresholds.topicRelationship) * (edge.cosine ?? 0);
   } };
-  return { detect, similarity, blocked, isolated, edges, stats };
+  return { detect, similarity, blocked, isolated, preferred, edges, stats, retrieved: new Set(found.keys()) };
 }

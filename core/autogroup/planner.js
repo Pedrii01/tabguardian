@@ -81,7 +81,7 @@ function validate(plan, snapshot, config) {
   return freeze(plan);
 }
 
-export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements = {}, warnings = [] },
+export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements = {}, warnings = [], sites = [] },
     { similarity = lexicalSimilarity, limits = {}, evidence, exclusions, guard } = {}) {
   const config = { ...thresholds, ...limits };
   if (Object.values(config).some((value) => !Number.isFinite(value) || value < 0 || value > 1)) {
@@ -102,6 +102,10 @@ export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements 
       continue;
     }
     const ctx = extractContext(tab);
+    if (sites.some(ctx.site)) {
+      skip(tab.id, "excluded");
+      continue;
+    }
     const key = ctx.windowId + "/" + ctx.incognito;
     if (!windows.has(key)) windows.set(key, []);
     windows.get(key).push(ctx);
@@ -123,9 +127,14 @@ export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements 
       if (a.match.evidence.includes("documentation-heading") || b.match.evidence.includes("documentation-heading")) {
         if (referenceConflict(a.context) || referenceConflict(b.context)) return 0;
       }
+      // Repetition of a title word in the URL cannot resolve a semantic
+      // conflict between different uses of the same word.
+      const edge = semantic?.edges.get(pairKey(left, right));
+      if ([a, b].some(item => item.match.evidence.includes("corroborated-term")) &&
+          (edge?.reason === "competing-subjects" || edge?.evidence?.competing && !edge.contextId)) return 0;
       const score = similarity.score(a, b);
       return score < config.topicRelationship && verified(semantic, left, right, a.match.contextId)
-        ? thresholds.topicRelationship : score;
+        ? semantic.similarity.score(a, b) : score;
     } };
     const blocked = (match) => conflict({ ...match, windowId, incognito }, groups, ownedGroups, warnings, tabs);
     // Reconstruct deterministic vetoes when no scored evidence survived.
@@ -135,7 +144,9 @@ export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements 
     for (const ctx of contexts) {
       const reason = constraints.blocked.get(ctx.id);
       if (reason) skip(ctx.id, reason);
-      if (constraints.isolated.has(ctx.id)) {
+      const alternatives = semantic?.preferred?.get(ctx.id);
+      if (alternatives?.some(blocked)) skip(ctx.id, "existing-context");
+      if (alternatives || constraints.isolated.has(ctx.id)) {
         const { match, ambiguous } = selectCandidate(topics(ctx), config);
         if (ambiguous) skip(ctx.id, "ambiguous");
         else if (match && blocked(match)) skip(ctx.id, "existing-context");
@@ -146,7 +157,7 @@ export function planAutoGroup({ tabs, groups = [], ownedGroups = {}, placements 
     for (const detect of passes) {
       const taskPass = detect === semantic?.detect;
       const eligible = contexts.filter((ctx) => remaining.has(ctx.id) && !reasons.has(ctx.id) &&
-        (taskPass || !constraints.isolated.has(ctx.id)));
+        (taskPass || (!constraints.isolated.has(ctx.id) && !semantic?.preferred?.has(ctx.id))));
       const base = taskPass ? semantic.similarity : detect === topics ? topicScorer : similarity;
       // Explicit task/workflow conflicts also veto lexical and broad intent passes.
       const scorer = { score(a, b) {

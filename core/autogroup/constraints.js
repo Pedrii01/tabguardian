@@ -19,12 +19,18 @@ export function referenceConflict(ctx) {
 // Only compare issue numbers inside an established repository.
 export function differentWork(a, b) {
   if (a.project && a.project === b.project && a.issue && b.issue) return a.issue !== b.issue;
+  // Two explicitly scoped lessons on the same platform can have separate
+  // subjects even when both the course name and the broad intent agree.
+  const section = /\b(?:tutorial|lesson|guide|course) (?:about|on|for) (.+)$/;
+  const x = section.exec(a.titleText)?.[1], y = section.exec(b.titleText)?.[1];
+  if (x && y && !x.split(" ").some(t => t.length >= 4 && y.split(" ").includes(t))) return true;
   const left = a.titleText + " " + a.pathText;
   const right = b.titleText + " " + b.pathText;
   const conflict = (x, y) => x.test(left) !== x.test(right) && y.test(left) !== y.test(right) &&
     x.test(left) !== y.test(left);
   const research = /\b(research|study|findings|dataset|paper)\b/;
-  const problem = /\b(debugging|troubleshoot\w*|failure|fails?|error|exception|crash|deadlock|regression)\b/;
+  // A troubleshooting guide is instructional. Keep concrete failure cues.
+  const problem = /\b(debugging|troubleshoot\w*(?! (?:guide|tutorial|manual)\b)|failure|fails?|error|exception|crash|deadlock|regression)\b/;
   const lesson = /\b(tutorial|lesson|course|lecture|beginners?)\b/;
   return conflict(research, /\b(docs|documentation|reference|tutorial)\b/) ||
     conflict(research, implementationRole) || conflict(research, problem) ||

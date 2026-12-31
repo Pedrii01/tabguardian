@@ -1,3 +1,4 @@
+import { diagnostics } from "./diagnostics.js";
 import { browserSubjectPlan } from "../representation/planning.js";
 import { createViewProvider } from "../representation/provider.js";
 import { createProvider } from "./provider.js";
@@ -48,11 +49,18 @@ function connection(api) {
           channel.onMessage.removeListener(received);
           channel.onDisconnect.removeListener(disconnected);
         }
-        function received(data) { clear(); resolve(data); }
+        function received(data) {
+          clear();
+          if (data?.error) {
+            diagnostics?.failure(data.error === "model-load" ? "model-load" : "inference");
+            reject(new Error("Inference unavailable."));
+          } else resolve(data);
+        }
         function disconnected() { clear(); reject(new Error("Inference unavailable.")); }
         cancel = disconnected;
         channel.onDisconnect.addListener(disconnected);
         channel.onMessage.addListener(received);
+        diagnostics?.batch();
         channel.postMessage(texts);
       });
     },
@@ -80,12 +88,23 @@ export function browserPlanner(api, store) {
     const deadline = new Promise((resolve) => {
       abort.signal.addEventListener("abort", () => resolve(null), { once: true });
     });
-    const timeout = setTimeout(() => abort.abort(), subjectFirst ? 12000 : 4000);
+    const timeout = setTimeout(() => {
+      diagnostics?.failure("timeout");
+      abort.abort();
+    }, subjectFirst ? 12000 : 4000);
     try {
-      const job = readActivity(api, input.tabs).then((tabs) => subjectFirst ?
-        browserSubjectPlan(api, store, { ...input, tabs }, views, abort.signal) :
-        planWithEvidence({ ...input, tabs }, provider, abort.signal));
+      const job = readActivity(api, input.tabs).then(async tabs => {
+        const sites = input.sites ?? await store?.getExtractionExclusions() ?? [];
+        abort.signal.throwIfAborted();
+        const live = { ...input, tabs, sites };
+        diagnostics?.eligible(live);
+        return subjectFirst ? browserSubjectPlan(api, store, live, views, abort.signal) :
+          planWithEvidence(live, provider, abort.signal);
+      });
       return await Promise.race([job, deadline]);
+    } catch (error) {
+      diagnostics?.failure(error instanceof RangeError ? "page-limit" : "analysis-unavailable");
+      throw error;
     } finally {
       try {
         await Promise.race([session.close(), deadline]);

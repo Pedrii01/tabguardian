@@ -7,7 +7,9 @@ port.onMessage.addListener(async (texts) => {
   try {
     const { vectors } = await client.embed(texts);
     port.postMessage(vectors.map((vector) => Array.from(vector)));
-  } catch {
-    port.disconnect();
+  } catch (error) {
+    try {
+      port.postMessage({ error: error.message === "model-load" ? "model-load" : "inference" });
+    } catch { /* The caller cancelled the request. */ }
   }
 });

@@ -1,0 +1,1316 @@
+[
+  {
+    "name": "Science",
+    "rows": [
+      {
+        "title": "Northern lights",
+        "url": "https://reference.test/articles/1",
+        "heading": "Aurora borealis",
+        "kind": "alias",
+        "type": "article",
+        "task": "1-alias"
+      },
+      {
+        "title": "What causes the aurora borealis?",
+        "url": "https://journal.test/2",
+        "heading": "Solar wind and the aurora borealis",
+        "kind": "alias",
+        "type": "article",
+        "task": "1-alias"
+      },
+      {
+        "title": "An introduction to diffraction",
+        "url": "https://reference.test/articles/3",
+        "heading": "An introduction to diffraction",
+        "kind": "depth",
+        "type": "article",
+        "task": "1-depth"
+      },
+      {
+        "title": "Fraunhofer diffraction at a single slit",
+        "url": "https://journal.test/4",
+        "heading": "Fraunhofer diffraction at a single slit",
+        "kind": "depth",
+        "type": "article",
+        "task": "1-depth"
+      },
+      {
+        "title": "Stellarium User Guide",
+        "url": "https://stellarium.org/guide/",
+        "heading": "Stellarium sky map",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "1-practical"
+      },
+      {
+        "title": "How to find Mars with Stellarium",
+        "url": "https://workshop.test/how-to/1",
+        "heading": "Using the Stellarium sky map",
+        "kind": "practical",
+        "type": "article",
+        "task": "1-practical"
+      },
+      {
+        "title": "Doppler shift in sound",
+        "url": "https://reference.test/articles/7",
+        "heading": "Doppler effect",
+        "kind": "complement",
+        "type": "article",
+        "task": "1-complement"
+      },
+      {
+        "title": "Why does a siren change pitch as it passes?",
+        "url": "https://journal.test/8",
+        "heading": "The Doppler effect in sound",
+        "kind": "complement",
+        "type": "article",
+        "task": "1-complement"
+      },
+      {
+        "title": "Stellar parallax",
+        "url": "https://reference.test/articles/9",
+        "heading": "Stellar parallax",
+        "kind": "triple",
+        "type": "article",
+        "task": "1-triple"
+      },
+      {
+        "title": "Measuring stellar parallax from Earth",
+        "url": "https://journal.test/10",
+        "heading": "Stellar parallax measurements",
+        "kind": "triple",
+        "type": "article",
+        "task": "1-triple"
+      },
+      {
+        "title": "Distances to nearby stars",
+        "url": "https://media.test/watch/11",
+        "heading": "Calculating distance using parallax",
+        "kind": "triple",
+        "type": "video",
+        "task": "1-triple"
+      },
+      {
+        "title": "Nuclear fusion",
+        "url": "https://reference.test/articles/12",
+        "heading": "Nuclear fusion",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Fusion cuisine",
+        "url": "https://journal.test/13",
+        "heading": "Fusion cuisine",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Magnetism",
+        "url": "https://coursera.org/learn/1",
+        "heading": "Magnetism",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Glaciers",
+        "url": "https://edx.org/course/1",
+        "heading": "Glaciers",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Mathematics",
+    "rows": [
+      {
+        "title": "The law of large numbers",
+        "url": "https://reference.test/articles/1",
+        "heading": "Law of large numbers",
+        "kind": "alias",
+        "type": "article",
+        "task": "2-alias"
+      },
+      {
+        "title": "Why sample averages settle down",
+        "url": "https://journal.test/2",
+        "heading": "Convergence of sample means",
+        "kind": "alias",
+        "type": "article",
+        "task": "2-alias"
+      },
+      {
+        "title": "Introduction to eigenvalues",
+        "url": "https://reference.test/articles/3",
+        "heading": "Introduction to eigenvalues",
+        "kind": "depth",
+        "type": "article",
+        "task": "2-depth"
+      },
+      {
+        "title": "Eigenvalues of non-symmetric matrices",
+        "url": "https://journal.test/4",
+        "heading": "Eigenvalues of non-symmetric matrices",
+        "kind": "depth",
+        "type": "article",
+        "task": "2-depth"
+      },
+      {
+        "title": "GeoGebra Manual",
+        "url": "https://geogebra.org/manual/",
+        "heading": "GeoGebra geometry tools",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "2-practical"
+      },
+      {
+        "title": "Drawing polygons with GeoGebra",
+        "url": "https://workshop.test/how-to/2",
+        "heading": "GeoGebra polygon tools",
+        "kind": "practical",
+        "type": "article",
+        "task": "2-practical"
+      },
+      {
+        "title": "Proof by induction",
+        "url": "https://reference.test/articles/7",
+        "heading": "Mathematical induction",
+        "kind": "complement",
+        "type": "article",
+        "task": "2-complement"
+      },
+      {
+        "title": "Sum of the first n integers",
+        "url": "https://journal.test/8",
+        "heading": "Induction proof for sums",
+        "kind": "complement",
+        "type": "article",
+        "task": "2-complement"
+      },
+      {
+        "title": "Pigeonhole principle",
+        "url": "https://reference.test/articles/9",
+        "heading": "Pigeonhole principle",
+        "kind": "triple",
+        "type": "article",
+        "task": "2-triple"
+      },
+      {
+        "title": "The pigeonhole principle explained",
+        "url": "https://journal.test/10",
+        "heading": "Pigeonhole principle in combinatorics",
+        "kind": "triple",
+        "type": "article",
+        "task": "2-triple"
+      },
+      {
+        "title": "A counting argument with socks",
+        "url": "https://media.test/watch/11",
+        "heading": "Using the pigeonhole principle",
+        "kind": "triple",
+        "type": "video",
+        "task": "2-triple"
+      },
+      {
+        "title": "Normal distribution",
+        "url": "https://reference.test/articles/12",
+        "heading": "Normal distribution",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Distribution of prime numbers",
+        "url": "https://journal.test/13",
+        "heading": "Distribution of prime numbers",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Circle geometry",
+        "url": "https://coursera.org/learn/2",
+        "heading": "Circle geometry",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Random walks",
+        "url": "https://edx.org/course/2",
+        "heading": "Random walks",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Programming",
+    "rows": [
+      {
+        "title": "Ruby blocks and closures",
+        "url": "https://reference.test/articles/1",
+        "heading": "Ruby closures",
+        "kind": "alias",
+        "type": "article",
+        "task": "3-alias"
+      },
+      {
+        "title": "Capturing local variables with Proc objects",
+        "url": "https://journal.test/2",
+        "heading": "Closures with Ruby Procs",
+        "kind": "alias",
+        "type": "article",
+        "task": "3-alias"
+      },
+      {
+        "title": "Svelte basics",
+        "url": "https://reference.test/articles/3",
+        "heading": "Svelte basics",
+        "kind": "depth",
+        "type": "article",
+        "task": "3-depth"
+      },
+      {
+        "title": "Svelte reactive declarations in depth",
+        "url": "https://journal.test/4",
+        "heading": "Svelte reactive declarations in depth",
+        "kind": "depth",
+        "type": "article",
+        "task": "3-depth"
+      },
+      {
+        "title": "Phoenix Framework Documentation",
+        "url": "https://hexdocs.pm/phoenix/",
+        "heading": "Phoenix framework channels",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "3-practical"
+      },
+      {
+        "title": "Building a chat app with Phoenix",
+        "url": "https://workshop.test/how-to/3",
+        "heading": "Phoenix channels tutorial",
+        "kind": "practical",
+        "type": "article",
+        "task": "3-practical"
+      },
+      {
+        "title": "Elixir pattern matching",
+        "url": "https://reference.test/articles/7",
+        "heading": "Elixir patterns",
+        "kind": "complement",
+        "type": "article",
+        "task": "3-complement"
+      },
+      {
+        "title": "Destructuring tuples in Elixir",
+        "url": "https://journal.test/8",
+        "heading": "Pattern matching in Elixir",
+        "kind": "complement",
+        "type": "article",
+        "task": "3-complement"
+      },
+      {
+        "title": "Zig allocators",
+        "url": "https://reference.test/articles/9",
+        "heading": "Zig memory allocators",
+        "kind": "triple",
+        "type": "article",
+        "task": "3-triple"
+      },
+      {
+        "title": "Choosing a Zig allocator",
+        "url": "https://journal.test/10",
+        "heading": "Zig allocator choices",
+        "kind": "triple",
+        "type": "article",
+        "task": "3-triple"
+      },
+      {
+        "title": "Memory allocation in Zig",
+        "url": "https://media.test/watch/11",
+        "heading": "Using Zig allocators",
+        "kind": "triple",
+        "type": "video",
+        "task": "3-triple"
+      },
+      {
+        "title": "Go channels",
+        "url": "https://reference.test/articles/12",
+        "heading": "Go channels",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Marketing channels",
+        "url": "https://journal.test/13",
+        "heading": "Marketing channels",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Scala traits",
+        "url": "https://coursera.org/learn/3",
+        "heading": "Scala traits",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Perl regular expressions",
+        "url": "https://edx.org/course/3",
+        "heading": "Perl regular expressions",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Fable packaging",
+        "url": "https://github.com/east/toolbox/issues/21",
+        "heading": "Fable packaging",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      },
+      {
+        "title": "Fable packaging",
+        "url": "https://github.com/west/toolbox/issues/21",
+        "heading": "Fable packaging",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Databases",
+    "rows": [
+      {
+        "title": "Write ahead logging",
+        "url": "https://reference.test/articles/1",
+        "heading": "Write ahead logging",
+        "kind": "alias",
+        "type": "article",
+        "task": "4-alias"
+      },
+      {
+        "title": "A redo journal for crash recovery",
+        "url": "https://journal.test/2",
+        "heading": "Crash recovery using write ahead logging",
+        "kind": "alias",
+        "type": "article",
+        "task": "4-alias"
+      },
+      {
+        "title": "Cassandra introduction",
+        "url": "https://reference.test/articles/3",
+        "heading": "Cassandra introduction",
+        "kind": "depth",
+        "type": "article",
+        "task": "4-depth"
+      },
+      {
+        "title": "Tuning Cassandra compaction strategies",
+        "url": "https://journal.test/4",
+        "heading": "Tuning Cassandra compaction strategies",
+        "kind": "depth",
+        "type": "article",
+        "task": "4-depth"
+      },
+      {
+        "title": "SQLite Documentation",
+        "url": "https://sqlite.org/docs.html",
+        "heading": "SQLite table creation",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "4-practical"
+      },
+      {
+        "title": "Creating a local catalog with SQLite",
+        "url": "https://workshop.test/how-to/4",
+        "heading": "Creating tables in SQLite",
+        "kind": "practical",
+        "type": "article",
+        "task": "4-practical"
+      },
+      {
+        "title": "CouchDB replication",
+        "url": "https://reference.test/articles/7",
+        "heading": "CouchDB replication",
+        "kind": "complement",
+        "type": "article",
+        "task": "4-complement"
+      },
+      {
+        "title": "Synchronising offline replicas",
+        "url": "https://journal.test/8",
+        "heading": "CouchDB replication protocol",
+        "kind": "complement",
+        "type": "article",
+        "task": "4-complement"
+      },
+      {
+        "title": "MongoDB sharding",
+        "url": "https://reference.test/articles/9",
+        "heading": "MongoDB sharding",
+        "kind": "triple",
+        "type": "article",
+        "task": "4-triple"
+      },
+      {
+        "title": "Sharding in MongoDB",
+        "url": "https://journal.test/10",
+        "heading": "MongoDB sharding architecture",
+        "kind": "triple",
+        "type": "article",
+        "task": "4-triple"
+      },
+      {
+        "title": "Choosing a shard key",
+        "url": "https://media.test/watch/11",
+        "heading": "MongoDB shard keys",
+        "kind": "triple",
+        "type": "video",
+        "task": "4-triple"
+      },
+      {
+        "title": "Document stores",
+        "url": "https://reference.test/articles/12",
+        "heading": "Document stores",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Document translation",
+        "url": "https://journal.test/13",
+        "heading": "Document translation",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "MariaDB permissions",
+        "url": "https://coursera.org/learn/4",
+        "heading": "MariaDB permissions",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Graph traversal",
+        "url": "https://edx.org/course/4",
+        "heading": "Graph traversal",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Couchbase migration",
+        "url": "https://github.com/east/toolbox/issues/21",
+        "heading": "Couchbase migration",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      },
+      {
+        "title": "Couchbase migration",
+        "url": "https://github.com/west/toolbox/issues/21",
+        "heading": "Couchbase migration",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Operating systems",
+    "rows": [
+      {
+        "title": "Virtual memory paging",
+        "url": "https://reference.test/articles/1",
+        "heading": "Paging and swapping",
+        "kind": "alias",
+        "type": "article",
+        "task": "5-alias"
+      },
+      {
+        "title": "Moving inactive frames to disk",
+        "url": "https://journal.test/2",
+        "heading": "Swapping pages in virtual memory",
+        "kind": "alias",
+        "type": "article",
+        "task": "5-alias"
+      },
+      {
+        "title": "Introduction to semaphores",
+        "url": "https://reference.test/articles/3",
+        "heading": "Introduction to semaphores",
+        "kind": "depth",
+        "type": "article",
+        "task": "5-depth"
+      },
+      {
+        "title": "Binary and counting semaphores in depth",
+        "url": "https://journal.test/4",
+        "heading": "Binary and counting semaphores in depth",
+        "kind": "depth",
+        "type": "article",
+        "task": "5-depth"
+      },
+      {
+        "title": "FreeBSD Handbook",
+        "url": "https://docs.freebsd.org/en/books/handbook/",
+        "heading": "FreeBSD installation",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "5-practical"
+      },
+      {
+        "title": "Installing FreeBSD on a laptop",
+        "url": "https://workshop.test/how-to/5",
+        "heading": "FreeBSD installation steps",
+        "kind": "practical",
+        "type": "article",
+        "task": "5-practical"
+      },
+      {
+        "title": "Round robin scheduling",
+        "url": "https://reference.test/articles/7",
+        "heading": "Round robin scheduling",
+        "kind": "complement",
+        "type": "article",
+        "task": "5-complement"
+      },
+      {
+        "title": "Calculating waiting time with a time quantum",
+        "url": "https://journal.test/8",
+        "heading": "Round robin scheduling exercises",
+        "kind": "complement",
+        "type": "article",
+        "task": "5-complement"
+      },
+      {
+        "title": "Page replacement algorithms",
+        "url": "https://reference.test/articles/9",
+        "heading": "Page replacement",
+        "kind": "triple",
+        "type": "article",
+        "task": "5-triple"
+      },
+      {
+        "title": "Least recently used page replacement",
+        "url": "https://journal.test/10",
+        "heading": "Page replacement algorithms",
+        "kind": "triple",
+        "type": "article",
+        "task": "5-triple"
+      },
+      {
+        "title": "Choosing a victim frame",
+        "url": "https://media.test/watch/11",
+        "heading": "Page replacement simulation",
+        "kind": "triple",
+        "type": "video",
+        "task": "5-triple"
+      },
+      {
+        "title": "Kernel modules",
+        "url": "https://reference.test/articles/12",
+        "heading": "Kernel modules",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Kernel functions in statistics",
+        "url": "https://journal.test/13",
+        "heading": "Kernel functions in statistics",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Process isolation",
+        "url": "https://coursera.org/learn/5",
+        "heading": "Process isolation",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "File permissions",
+        "url": "https://edx.org/course/5",
+        "heading": "File permissions",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "OpenBSD port",
+        "url": "https://github.com/east/toolbox/issues/21",
+        "heading": "OpenBSD port",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      },
+      {
+        "title": "OpenBSD port",
+        "url": "https://github.com/west/toolbox/issues/21",
+        "heading": "OpenBSD port",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Networking",
+    "rows": [
+      {
+        "title": "Network address translation",
+        "url": "https://reference.test/articles/1",
+        "heading": "Network address translation",
+        "kind": "alias",
+        "type": "article",
+        "task": "6-alias"
+      },
+      {
+        "title": "How many devices share one public IP?",
+        "url": "https://journal.test/2",
+        "heading": "IP masquerading and address translation",
+        "kind": "alias",
+        "type": "article",
+        "task": "6-alias"
+      },
+      {
+        "title": "BGP fundamentals",
+        "url": "https://reference.test/articles/3",
+        "heading": "BGP fundamentals",
+        "kind": "depth",
+        "type": "article",
+        "task": "6-depth"
+      },
+      {
+        "title": "BGP route selection and local preference",
+        "url": "https://journal.test/4",
+        "heading": "BGP route selection and local preference",
+        "kind": "depth",
+        "type": "article",
+        "task": "6-depth"
+      },
+      {
+        "title": "WireGuard Quick Start",
+        "url": "https://wireguard.com/quickstart/",
+        "heading": "WireGuard tunnel setup",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "6-practical"
+      },
+      {
+        "title": "Creating a tunnel with WireGuard",
+        "url": "https://workshop.test/how-to/6",
+        "heading": "WireGuard tunnel configuration",
+        "kind": "practical",
+        "type": "article",
+        "task": "6-practical"
+      },
+      {
+        "title": "CIDR notation",
+        "url": "https://reference.test/articles/7",
+        "heading": "CIDR subnet masks",
+        "kind": "complement",
+        "type": "article",
+        "task": "6-complement"
+      },
+      {
+        "title": "How many hosts fit in a slash 27?",
+        "url": "https://journal.test/8",
+        "heading": "CIDR subnet calculations",
+        "kind": "complement",
+        "type": "article",
+        "task": "6-complement"
+      },
+      {
+        "title": "Spanning tree protocol",
+        "url": "https://reference.test/articles/9",
+        "heading": "Spanning tree protocol",
+        "kind": "triple",
+        "type": "article",
+        "task": "6-triple"
+      },
+      {
+        "title": "Understanding the spanning tree protocol",
+        "url": "https://journal.test/10",
+        "heading": "Spanning tree protocol guide",
+        "kind": "triple",
+        "type": "article",
+        "task": "6-triple"
+      },
+      {
+        "title": "Preventing Ethernet loops",
+        "url": "https://media.test/watch/11",
+        "heading": "Spanning tree protocol in switches",
+        "kind": "triple",
+        "type": "video",
+        "task": "6-triple"
+      },
+      {
+        "title": "Packet switching",
+        "url": "https://reference.test/articles/12",
+        "heading": "Packet switching",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Switching costs for consumers",
+        "url": "https://journal.test/13",
+        "heading": "Switching costs for consumers",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Optical fibres",
+        "url": "https://coursera.org/learn/6",
+        "heading": "Optical fibres",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Satellite uplinks",
+        "url": "https://edx.org/course/6",
+        "heading": "Satellite uplinks",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "HAProxy routing",
+        "url": "https://github.com/east/toolbox/issues/21",
+        "heading": "HAProxy routing",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      },
+      {
+        "title": "HAProxy routing",
+        "url": "https://github.com/west/toolbox/issues/21",
+        "heading": "HAProxy routing",
+        "kind": "project",
+        "type": "repository",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Business",
+    "rows": [
+      {
+        "title": "Employee attrition",
+        "url": "https://reference.test/articles/1",
+        "heading": "Employee attrition",
+        "kind": "alias",
+        "type": "article",
+        "task": "7-alias"
+      },
+      {
+        "title": "Why staff leave their employers",
+        "url": "https://journal.test/2",
+        "heading": "Understanding staff turnover",
+        "kind": "alias",
+        "type": "article",
+        "task": "7-alias"
+      },
+      {
+        "title": "Introduction to inventory valuation",
+        "url": "https://reference.test/articles/3",
+        "heading": "Introduction to inventory valuation",
+        "kind": "depth",
+        "type": "article",
+        "task": "7-depth"
+      },
+      {
+        "title": "Inventory valuation under FIFO and LIFO",
+        "url": "https://journal.test/4",
+        "heading": "Inventory valuation under FIFO and LIFO",
+        "kind": "depth",
+        "type": "article",
+        "task": "7-depth"
+      },
+      {
+        "title": "GnuCash manual",
+        "url": "https://gnucash.org/docs.phtml",
+        "heading": "GnuCash sales ledger",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "7-practical"
+      },
+      {
+        "title": "Recording a sale in GnuCash",
+        "url": "https://workshop.test/how-to/7",
+        "heading": "GnuCash sales entries",
+        "kind": "practical",
+        "type": "article",
+        "task": "7-practical"
+      },
+      {
+        "title": "Break even point",
+        "url": "https://reference.test/articles/7",
+        "heading": "Break even analysis",
+        "kind": "complement",
+        "type": "article",
+        "task": "7-complement"
+      },
+      {
+        "title": "How many units must we sell to cover fixed costs?",
+        "url": "https://journal.test/8",
+        "heading": "Break even calculation",
+        "kind": "complement",
+        "type": "article",
+        "task": "7-complement"
+      },
+      {
+        "title": "Customer lifetime value",
+        "url": "https://reference.test/articles/9",
+        "heading": "Customer lifetime value",
+        "kind": "triple",
+        "type": "article",
+        "task": "7-triple"
+      },
+      {
+        "title": "Calculating customer lifetime value",
+        "url": "https://journal.test/10",
+        "heading": "Customer lifetime value formula",
+        "kind": "triple",
+        "type": "article",
+        "task": "7-triple"
+      },
+      {
+        "title": "Future revenue per buyer",
+        "url": "https://media.test/watch/11",
+        "heading": "Forecasting customer lifetime value",
+        "kind": "triple",
+        "type": "video",
+        "task": "7-triple"
+      },
+      {
+        "title": "Brand equity",
+        "url": "https://reference.test/articles/12",
+        "heading": "Brand equity",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Equity financing",
+        "url": "https://journal.test/13",
+        "heading": "Equity financing",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Leadership styles",
+        "url": "https://coursera.org/learn/7",
+        "heading": "Leadership styles",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Warehouse safety",
+        "url": "https://edx.org/course/7",
+        "heading": "Warehouse safety",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Economics",
+    "rows": [
+      {
+        "title": "Opportunity cost",
+        "url": "https://reference.test/articles/1",
+        "heading": "Opportunity cost",
+        "kind": "alias",
+        "type": "article",
+        "task": "8-alias"
+      },
+      {
+        "title": "The value of the next best alternative",
+        "url": "https://journal.test/2",
+        "heading": "Opportunity cost in decision making",
+        "kind": "alias",
+        "type": "article",
+        "task": "8-alias"
+      },
+      {
+        "title": "What is inflation?",
+        "url": "https://reference.test/articles/3",
+        "heading": "What is inflation?",
+        "kind": "depth",
+        "type": "article",
+        "task": "8-depth"
+      },
+      {
+        "title": "Inflation expectations and wage spirals",
+        "url": "https://journal.test/4",
+        "heading": "Inflation expectations and wage spirals",
+        "kind": "depth",
+        "type": "article",
+        "task": "8-depth"
+      },
+      {
+        "title": "FRED help",
+        "url": "https://fred.stlouisfed.org/help/",
+        "heading": "FRED time series charts",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "8-practical"
+      },
+      {
+        "title": "Plotting unemployment with FRED",
+        "url": "https://workshop.test/how-to/8",
+        "heading": "FRED chart tutorial",
+        "kind": "practical",
+        "type": "article",
+        "task": "8-practical"
+      },
+      {
+        "title": "Lorenz curve",
+        "url": "https://reference.test/articles/7",
+        "heading": "Lorenz curve",
+        "kind": "complement",
+        "type": "article",
+        "task": "8-complement"
+      },
+      {
+        "title": "Drawing income inequality from household shares",
+        "url": "https://journal.test/8",
+        "heading": "Constructing a Lorenz curve",
+        "kind": "complement",
+        "type": "article",
+        "task": "8-complement"
+      },
+      {
+        "title": "Monetary policy",
+        "url": "https://reference.test/articles/9",
+        "heading": "Monetary policy",
+        "kind": "triple",
+        "type": "article",
+        "task": "8-triple"
+      },
+      {
+        "title": "Expansionary monetary policy",
+        "url": "https://journal.test/10",
+        "heading": "Monetary policy tools",
+        "kind": "triple",
+        "type": "article",
+        "task": "8-triple"
+      },
+      {
+        "title": "Central bank interest rate decisions",
+        "url": "https://media.test/watch/11",
+        "heading": "Monetary policy transmission",
+        "kind": "triple",
+        "type": "video",
+        "task": "8-triple"
+      },
+      {
+        "title": "Trade barriers",
+        "url": "https://reference.test/articles/12",
+        "heading": "Trade barriers",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Barriers to entry",
+        "url": "https://journal.test/13",
+        "heading": "Barriers to entry",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Labour markets",
+        "url": "https://coursera.org/learn/8",
+        "heading": "Labour markets",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Exchange rates",
+        "url": "https://edx.org/course/8",
+        "heading": "Exchange rates",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "History",
+    "rows": [
+      {
+        "title": "The Great War",
+        "url": "https://reference.test/articles/1",
+        "heading": "World War I",
+        "kind": "alias",
+        "type": "article",
+        "task": "9-alias"
+      },
+      {
+        "title": "World War One",
+        "url": "https://journal.test/2",
+        "heading": "First World War",
+        "kind": "alias",
+        "type": "article",
+        "task": "9-alias"
+      },
+      {
+        "title": "Introduction to the Byzantine Empire",
+        "url": "https://reference.test/articles/3",
+        "heading": "Introduction to the Byzantine Empire",
+        "kind": "depth",
+        "type": "article",
+        "task": "9-depth"
+      },
+      {
+        "title": "Taxation in the late Byzantine Empire",
+        "url": "https://journal.test/4",
+        "heading": "Taxation in the late Byzantine Empire",
+        "kind": "depth",
+        "type": "article",
+        "task": "9-depth"
+      },
+      {
+        "title": "Zotero Documentation",
+        "url": "https://zotero.org/support/",
+        "heading": "Zotero collections",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "9-practical"
+      },
+      {
+        "title": "Organising archival sources with Zotero",
+        "url": "https://workshop.test/how-to/9",
+        "heading": "Zotero collections for historians",
+        "kind": "practical",
+        "type": "article",
+        "task": "9-practical"
+      },
+      {
+        "title": "The Magna Carta",
+        "url": "https://reference.test/articles/7",
+        "heading": "Magna Carta",
+        "kind": "complement",
+        "type": "article",
+        "task": "9-complement"
+      },
+      {
+        "title": "Reading the charter of 1215",
+        "url": "https://journal.test/8",
+        "heading": "Magna Carta primary source",
+        "kind": "complement",
+        "type": "article",
+        "task": "9-complement"
+      },
+      {
+        "title": "Silk Road",
+        "url": "https://reference.test/articles/9",
+        "heading": "Silk Road",
+        "kind": "triple",
+        "type": "article",
+        "task": "9-triple"
+      },
+      {
+        "title": "Trade along the Silk Road",
+        "url": "https://journal.test/10",
+        "heading": "Silk Road trade",
+        "kind": "triple",
+        "type": "article",
+        "task": "9-triple"
+      },
+      {
+        "title": "Ancient Eurasian caravan routes",
+        "url": "https://media.test/watch/11",
+        "heading": "Silk Road maps",
+        "kind": "triple",
+        "type": "video",
+        "task": "9-triple"
+      },
+      {
+        "title": "Industrial revolution",
+        "url": "https://reference.test/articles/12",
+        "heading": "Industrial revolution",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "French revolution",
+        "url": "https://journal.test/13",
+        "heading": "French revolution",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Maya civilisation",
+        "url": "https://coursera.org/learn/9",
+        "heading": "Maya civilisation",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "The Han dynasty",
+        "url": "https://edx.org/course/9",
+        "heading": "The Han dynasty",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      }
+    ]
+  },
+  {
+    "name": "Biology",
+    "rows": [
+      {
+        "title": "Programmed cell death",
+        "url": "https://reference.test/articles/1",
+        "heading": "Programmed cell death",
+        "kind": "alias",
+        "type": "article",
+        "task": "10-alias"
+      },
+      {
+        "title": "Apoptosis",
+        "url": "https://journal.test/2",
+        "heading": "Apoptosis in development",
+        "kind": "alias",
+        "type": "article",
+        "task": "10-alias"
+      },
+      {
+        "title": "Introduction to photosynthesis",
+        "url": "https://reference.test/articles/3",
+        "heading": "Introduction to photosynthesis",
+        "kind": "depth",
+        "type": "article",
+        "task": "10-depth"
+      },
+      {
+        "title": "Photosynthesis and photorespiration in C4 plants",
+        "url": "https://journal.test/4",
+        "heading": "Photosynthesis and photorespiration in C4 plants",
+        "kind": "depth",
+        "type": "article",
+        "task": "10-depth"
+      },
+      {
+        "title": "iNaturalist Help",
+        "url": "https://inaturalist.org/pages/help",
+        "heading": "iNaturalist observations",
+        "kind": "practical",
+        "type": "documentation",
+        "task": "10-practical"
+      },
+      {
+        "title": "Recording a butterfly sighting on iNaturalist",
+        "url": "https://workshop.test/how-to/10",
+        "heading": "Adding iNaturalist observations",
+        "kind": "practical",
+        "type": "article",
+        "task": "10-practical"
+      },
+      {
+        "title": "Mendelian inheritance",
+        "url": "https://reference.test/articles/7",
+        "heading": "Mendelian inheritance",
+        "kind": "complement",
+        "type": "article",
+        "task": "10-complement"
+      },
+      {
+        "title": "Working out offspring ratios with a Punnett square",
+        "url": "https://journal.test/8",
+        "heading": "Mendelian inheritance problems",
+        "kind": "complement",
+        "type": "article",
+        "task": "10-complement"
+      },
+      {
+        "title": "Cell division by mitosis",
+        "url": "https://reference.test/articles/9",
+        "heading": "Mitosis stages",
+        "kind": "triple",
+        "type": "article",
+        "task": "10-triple"
+      },
+      {
+        "title": "Stages of mitosis",
+        "url": "https://journal.test/10",
+        "heading": "Mitosis stages",
+        "kind": "triple",
+        "type": "article",
+        "task": "10-triple"
+      },
+      {
+        "title": "What happens during prophase?",
+        "url": "https://media.test/watch/11",
+        "heading": "Prophase in mitosis",
+        "kind": "triple",
+        "type": "video",
+        "task": "10-triple"
+      },
+      {
+        "title": "Genetic drift",
+        "url": "https://reference.test/articles/12",
+        "heading": "Genetic drift",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Drift velocity of electrons",
+        "url": "https://journal.test/13",
+        "heading": "Drift velocity of electrons",
+        "kind": "collision",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Marine ecosystems",
+        "url": "https://coursera.org/learn/10",
+        "heading": "Marine ecosystems",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      },
+      {
+        "title": "Animal behaviour",
+        "url": "https://edx.org/course/10",
+        "heading": "Animal behaviour",
+        "kind": "platform",
+        "type": "article",
+        "task": null
+      }
+    ]
+  }
+]
